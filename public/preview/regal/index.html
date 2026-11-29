@@ -166,12 +166,11 @@ html:not(.pin) .stage{min-height:0}
 
 /* area */
 .area{background:var(--char);color:var(--stone)}
-.area .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
-.area h2{color:#fff}
+.area h2{color:#fff;max-width:900px}
+.area h2 .gt{color:var(--stone)}
+.area h2 .ha{color:#8D9BFF}
 .area .intro{color:#D2D1CA}
 .area .kicker{color:#AEB8FF}
-.area .big{font-family:var(--display);font-weight:800;font-size:clamp(90px,15vw,200px);line-height:.85;letter-spacing:-.05em;color:var(--stone);text-align:right}
-.area .big span{color:#8D9BFF}
 
 /* contact */
 .contact .wrap{display:grid;grid-template-columns:.95fr 1.05fr;gap:56px;align-items:start}
@@ -222,8 +221,7 @@ html.reduced .rv{opacity:1;transform:none}
   .steps{grid-template-columns:1fr 1fr;gap:30px 16px}
   .stage .wrap{grid-template-columns:1fr;gap:26px}
   .bigdial{max-width:250px}
-  .area .wrap,.contact .wrap{grid-template-columns:1fr}
-  .area .big{text-align:left}
+  .contact .wrap{grid-template-columns:1fr}
   .guar .why{grid-template-columns:1fr}
   .foot{grid-template-columns:1fr}
 }
@@ -413,11 +411,10 @@ html.reduced .rv{opacity:1;transform:none}
     <div class="wrap">
       <div>
         <p class="kicker mono rv">Service area</p>
-        <h2 id="area-h" class="rv">The whole GTHA, and the areas around it.</h2>
+        <h2 id="area-h" class="rv">The whole <span class="gt">GT</span><span class="ha">HA</span>, and the areas around it.</h2>
         <p class="intro rv">From Toronto to Hamilton and the communities in between. Not sure if you're in range? Call and ask, it takes a minute.</p>
         <div class="cta rv"><a class="btn btn-call" href="tel:+14162208254"><svg aria-hidden="true"><use href="#i-phone"/></svg>Call 416-220-8254</a></div>
       </div>
-      <p class="big rv" aria-hidden="true">GT<span>HA</span></p>
     </div>
   </section>
 
