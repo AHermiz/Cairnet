@@ -135,6 +135,16 @@ html.pin .panels{display:grid}
 html.pin .panel{grid-area:1/1;margin:0;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s,transform .45s,visibility 0s .45s}
 html.pin .panel.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .45s,visibility 0s}
 html:not(.pin) .tabs{display:none}
+.stage{position:relative}
+.cue{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:none;align-items:center;gap:12px;color:var(--soft);transition:opacity .4s}
+html.pin .cue{display:flex}
+.cue.done{opacity:0}
+.cue .bars{display:flex;gap:5px}
+.cue .bars i{width:22px;height:4px;border-radius:2px;background:var(--rule);transition:background .3s}
+.cue .bars i.on{background:var(--ink)}
+.cue .txt{font-size:11.5px;white-space:nowrap}
+.cue svg{width:16px;height:16px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
 html:not(.pin) .stage{min-height:0}
 
 /* more services */
@@ -240,6 +250,7 @@ html.reduced .rv{opacity:1;transform:none}
   html.pin .stage{align-items:flex-start}
   .bigdial{max-width:200px}
   .tabs{margin-bottom:16px}
+  .cue{bottom:calc(86px + env(safe-area-inset-bottom))}
   .tabs button{font-size:13px;padding:7px 11px}
   .panel p{margin-top:10px;font-size:15.5px}
   .panel ul{margin-top:14px;gap:6px}
@@ -323,6 +334,7 @@ html.reduced .rv{opacity:1;transform:none}
       </div>
     </div>
     <div class="stage" id="stage">
+      <div class="cue" id="cue" aria-hidden="true"><span class="bars"><i class="on"></i><i></i><i></i></span><span class="txt mono">Keep scrolling</span><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></div>
       <div class="wrap">
         <div class="bigdial" aria-hidden="true">
           <div class="face"></div>
@@ -563,11 +575,12 @@ html.reduced .rv{opacity:1;transform:none}
   var bigArc = document.getElementById('big-arc'), bigKnob = document.getElementById('big-knob');
   var bigNum = document.getElementById('big-num'), bigLbl = document.getElementById('big-lbl');
   var panels = document.querySelectorAll('.panel'), tabs = document.querySelectorAll('.tabs button');
-  var cur = -1;
+  var cur = -1, cue = document.getElementById('cue'), cueBars = cue.querySelectorAll('.bars i');
   function setMode(i){
     if (i === cur) return; cur = i;
     panels.forEach(function(p, k){ p.classList.toggle('on', k === i); });
     tabs.forEach(function(b, k){ b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+    cueBars.forEach(function(b, k){ b.classList.toggle('on', k <= i); });
     bigArc.style.stroke = MODES[i].col;
     bigLbl.textContent = MODES[i].lbl;
   }
@@ -583,6 +596,7 @@ html.reduced .rv{opacity:1;transform:none}
       setDial(bigArc, bigKnob, v);
       bigNum.textContent = Math.round(t);
       setMode(i);
+      cue.classList.toggle('done', self.progress > .9);
     }
   });
   tabs.forEach(function(b){
