@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Regal HVAC | Heating, Cooling &amp; Hot Water across the GTHA</title>
+<meta name="description" content="Furnaces, air conditioners and tank or tankless water heaters, installed, maintained and repaired for homes and businesses across the GTHA. 100% satisfaction guarantee. Call 416-220-8254.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ECEDE8">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"HVACBusiness","name":"Regal HVAC","slogan":"Maximize Your Comfort","telephone":"+1-416-220-8254","email":"info@regalhvac.ca","url":"https://regalhvac.ca/","areaServed":"Greater Toronto and Hamilton Area (GTHA)","openingHours":"Mo-Fr 09:00-17:00"}
+</script>
+<style>
+@font-face{font-family:"Bricolage";src:url(fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Bricolage";src:url(fonts/bricolage-grotesque-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{
+  --stone:#ECEDE8; --stone-2:#E2E3DC; --card:#F7F7F3; --rule:#D3D4CC;
+  --ink:#23211D; --char:#3E3B35; --soft:#59554D;
+  --royal:#2236B8; --royal-deep:#18278A; --royal-ink:#C9D0FF;
+  --warm:#E2592A; --cool:#2F8FCB;
+  --display:"Bricolage","Arial Black",system-ui,sans-serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Plex Mono",ui-monospace,Menlo,monospace;
+  --wrap:1160px; --pv-h:0px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--stone);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.02;letter-spacing:-.02em;margin:0}
+p{margin:0}
+.wrap{width:min(var(--wrap),100% - 40px);margin:0 auto}
+.mono{font-family:var(--mono);font-weight:500;letter-spacing:.16em;text-transform:uppercase;font-size:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--royal);outline-offset:3px;border-radius:6px}
+
+/* preview banner + header */
+.pv{position:relative;z-index:60;background:var(--ink);color:#C9C6BE;font-size:13.5px;line-height:1.4;text-align:center;padding:8px 16px;margin:0}
+.pv b{color:#fff}
+.top{position:fixed;left:0;right:0;top:var(--pv-h);z-index:50;transition:background .3s,box-shadow .3s}
+.top.solid{background:rgba(236,237,232,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--rule)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+.brand img{width:118px}
+.nav{display:flex;align-items:center;gap:28px;font-weight:600;font-size:15px}
+.nav a{text-decoration:none}
+.nav a:not(.btn):hover{color:var(--royal)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--body);font-weight:700;font-size:16px;text-decoration:none;border-radius:14px;padding:15px 22px;border:2px solid transparent;cursor:pointer;transition:transform .2s,background .2s}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-call{background:var(--royal);color:#fff}
+.btn-call:hover{background:var(--royal-deep)}
+.btn-ghost{border-color:var(--char);color:var(--char);background:transparent}
+.btn-ghost:hover{background:var(--char);color:var(--stone)}
+.btn-sm{padding:10px 16px;font-size:15px;border-radius:12px}
+.nav .links{display:flex;gap:28px}
+
+/* hero */
+.hero{padding:calc(var(--pv-h) + 96px) 0 64px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.18fr .82fr;gap:40px;align-items:center}
+.tagline{color:var(--royal);margin-bottom:18px}
+.hero h1{font-size:clamp(42px,5.3vw,72px)}
+.hero h1 em{font-style:normal;color:var(--royal)}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.hero h1 .w>span{display:inline-block}
+.lede{color:var(--soft);font-size:19px;max-width:540px;margin-top:22px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:0;list-style:none}
+.chips li{background:var(--card);border:1px solid var(--rule);font-size:14px;font-weight:600;padding:7px 13px;border-radius:999px;color:var(--char);display:flex;align-items:center;gap:8px}
+.chips li i{width:8px;height:8px;border-radius:50%;background:var(--royal);flex:none}
+.chips li i.warm{background:var(--warm)}
+
+.art{position:relative;aspect-ratio:1/1;max-width:520px;width:100%;justify-self:end}
+.art .tri{position:absolute;right:2%;top:-2%;width:46%;aspect-ratio:1/1;background:var(--royal);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.art .half{position:absolute;left:0;bottom:4%;width:34%;aspect-ratio:1/2;background:var(--char);border-radius:0 999px 999px 0}
+.art .slab{position:absolute;right:8%;bottom:0;width:22%;height:20%;background:var(--royal-deep);clip-path:polygon(0 0,100% 0,72% 100%,0 100%)}
+.dial{position:absolute;inset:9%;border-radius:50%;background:var(--card);box-shadow:0 30px 60px -30px rgba(35,33,29,.45),0 0 0 1px var(--rule)}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dial .read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dial .deg{font-family:var(--display);font-weight:800;font-size:clamp(64px,8.4vw,112px);line-height:1;letter-spacing:-.04em;color:var(--ink)}
+.dial .deg sup{font-size:.42em;vertical-align:.95em;margin-left:2px}
+.dial .mode{color:var(--soft);margin-top:10px;font-size:12.5px}
+.dial .mode b{color:#B23F16;font-weight:500}
+.track{stroke:var(--stone-2)}
+.tick{stroke:#BDBEB5}
+.arc{transition:stroke .5s}
+
+/* proof strip */
+.proof{background:var(--char);color:var(--stone)}
+.proof ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.proof li{padding:30px 24px;border-left:1px solid rgba(236,237,232,.14)}
+.proof li:first-child{border-left:0;padding-left:0}
+.proof b{display:block;font-family:var(--display);font-weight:800;font-size:40px;line-height:1;letter-spacing:-.02em;color:#fff}
+.proof span{display:block;margin-top:8px;font-size:15px;color:#D2D1CA}
+
+/* sections */
+section{scroll-margin-top:80px}
+.sec{padding:110px 0}
+.kicker{color:var(--royal);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:12px;height:11px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.sec h2{font-size:clamp(34px,4.6vw,58px);max-width:760px}
+.sec .intro{color:var(--soft);font-size:18px;max-width:620px;margin-top:18px}
+
+/* dial scene */
+.scene{position:relative;background:var(--card);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.scene-head{padding:100px 0 0}
+.stage{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:96px 0 40px}
+.stage .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:center}
+.bigdial{position:relative;aspect-ratio:1/1;width:100%;max-width:440px;justify-self:center}
+.bigdial .face{position:absolute;inset:0;border-radius:50%;background:var(--stone);box-shadow:inset 0 0 0 1px var(--rule)}
+.bigdial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bigdial .read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bigdial .deg{font-family:var(--display);font-weight:800;font-size:clamp(70px,9vw,118px);line-height:1;letter-spacing:-.04em}
+.bigdial .deg sup{font-size:.42em;vertical-align:.95em;margin-left:2px}
+.bigdial .lbl{margin-top:10px;color:var(--soft)}
+.tabs{display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap}
+.tabs button{font:600 14px var(--body);border:1.5px solid var(--rule);background:transparent;color:var(--char);padding:8px 14px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tabs button i{width:8px;height:8px;border-radius:50%;background:var(--rule)}
+.tabs button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.tabs button[data-m="0"][aria-pressed="true"] i{background:var(--warm)}
+.tabs button[data-m="1"][aria-pressed="true"] i{background:#7CC4EE}
+.tabs button[data-m="2"][aria-pressed="true"] i{background:#8D9BFF}
+.panels{position:relative}
+.panel h3{font-size:clamp(30px,3.6vw,46px)}
+.panel p{color:var(--soft);margin-top:16px;max-width:520px}
+.panel ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.panel li{display:flex;gap:12px;align-items:baseline;font-weight:600}
+.panel li::before{content:"";width:9px;height:9px;flex:none;background:var(--royal);clip-path:polygon(50% 0,100% 100%,0 100%);transform:translateY(-1px)}
+.panel+.panel{margin-top:56px}
+html.pin .panels{display:grid}
+html.pin .panel{grid-area:1/1;margin:0;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s,transform .45s,visibility 0s .45s}
+html.pin .panel.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .45s,visibility 0s}
+html:not(.pin) .tabs{display:none}
+html:not(.pin) .stage{min-height:0}
+
+/* more services */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:28px 24px;display:grid;align-content:start;gap:12px}
+.card svg{width:34px;height:34px;color:var(--royal)}
+.card h3{font-size:23px;line-height:1.1}
+.card p{color:var(--soft);font-size:15.5px}
+
+/* guarantee */
+.guar{background:var(--royal);color:#fff;position:relative;overflow:hidden}
+.guar .wrap{position:relative;z-index:1}
+.guar .kicker{color:var(--royal-ink)}
+.guar blockquote{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(30px,4.2vw,54px);line-height:1.08;letter-spacing:-.02em;max-width:900px}
+.guar cite{display:block;margin-top:24px;font-style:normal;color:var(--royal-ink)}
+.guar .shape1{position:absolute;right:-60px;bottom:-40px;width:340px;aspect-ratio:1/1;background:var(--royal-deep);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.guar .shape2{position:absolute;right:220px;top:-90px;width:180px;aspect-ratio:1/2;background:rgba(255,255,255,.07);border-radius:0 999px 999px 0;transform:rotate(90deg)}
+.guar .why{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px;max-width:980px}
+.guar .why h3{font-size:21px;font-family:var(--body);font-weight:700;letter-spacing:0}
+.guar .why p{color:#DDE1FF;font-size:15.5px;margin-top:6px}
+
+/* steps */
+.steps{list-style:none;padding:0;margin:52px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:20px}
+.steps li::before{content:"0" counter(s);display:block;font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--royal);margin-bottom:12px}
+.steps h3{font-family:var(--body);font-weight:700;font-size:20px;letter-spacing:0;line-height:1.25}
+.steps p{color:var(--soft);font-size:15.5px;margin-top:8px}
+
+/* area */
+.area{background:var(--char);color:var(--stone)}
+.area .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.area h2{color:#fff}
+.area .intro{color:#D2D1CA}
+.area .kicker{color:#AEB8FF}
+.area .big{font-family:var(--display);font-weight:800;font-size:clamp(90px,15vw,200px);line-height:.85;letter-spacing:-.05em;color:var(--stone);text-align:right}
+.area .big span{color:#8D9BFF}
+
+/* contact */
+.contact .wrap{display:grid;grid-template-columns:.95fr 1.05fr;gap:56px;align-items:start}
+.info{display:grid;gap:28px;margin-top:36px}
+.info h3{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--royal);margin-bottom:6px}
+.info .phone{font-family:var(--display);font-weight:800;font-size:clamp(34px,4vw,46px);text-decoration:none;letter-spacing:-.02em;line-height:1}
+.hours{display:grid;grid-template-columns:auto 1fr;gap:4px 22px;margin:0}
+.hours dt{font-weight:700}
+.hours dd{margin:0;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin-top:10px;max-width:420px}
+.form{background:var(--card);border:1px solid var(--rule);border-radius:24px;padding:34px}
+.form h3{font-size:32px}
+.form .sub{color:var(--soft);margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid;gap:6px;margin-top:16px}
+.field label{font-weight:700;font-size:14.5px}
+.field label span{font-weight:400;color:var(--soft)}
+.field input,.field textarea,.field select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--rule);border-radius:12px;padding:13px 14px;width:100%}
+.field textarea{min-height:110px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--royal);outline:none;box-shadow:0 0 0 3px rgba(34,54,184,.18)}
+.form .btn{width:100%;margin-top:22px}
+.form-msg{margin-top:12px;font-weight:600;color:var(--royal);min-height:1.6em}
+
+footer{background:var(--ink);color:#C9C6BE;padding:64px 0 120px;font-size:15px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+.foot img{width:150px;margin-bottom:16px}
+.foot h4{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#fff;margin:0 0 10px}
+.foot p{margin:4px 0}
+.foot a{text-decoration:none}
+.legal{margin-top:44px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#9C998F}
+
+.callbar{display:none}
+.rv{opacity:0;transform:translateY(22px)}
+html.reduced .rv{opacity:1;transform:none}
+
+@media (max-width:1000px){
+  .nav .links{display:none}
+  .hero-grid{grid-template-columns:1fr;gap:0}
+  .art{order:-1;justify-self:end;width:min(56vw,300px);margin:-6px -6px 4px 0}
+  .proof ul{grid-template-columns:1fr 1fr}
+  .proof li{padding:22px 16px;border-left:0;border-top:1px solid rgba(236,237,232,.14)}
+  .proof li:nth-child(-n+2){border-top:0}
+  .proof li:nth-child(odd){padding-left:0}
+  .cards{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr;gap:30px 16px}
+  .stage .wrap{grid-template-columns:1fr;gap:26px}
+  .bigdial{max-width:250px}
+  .area .wrap,.contact .wrap{grid-template-columns:1fr}
+  .area .big{text-align:left}
+  .guar .why{grid-template-columns:1fr}
+  .foot{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .hero{padding-top:calc(var(--pv-h) + 76px);padding-bottom:44px}
+  .art{width:200px;margin-bottom:-6px}
+  .lede{font-size:17px;margin-top:16px}
+  .cta{margin-top:22px}
+  .cta .btn{flex:1 1 auto}
+  .sec{padding:76px 0}
+  .scene-head{padding-top:72px}
+  .stage{padding:84px 0 24px}
+  html.pin .stage{align-items:flex-start}
+  .bigdial{max-width:200px}
+  .tabs{margin-bottom:16px}
+  .tabs button{font-size:13px;padding:7px 11px}
+  .panel p{margin-top:10px;font-size:15.5px}
+  .panel ul{margin-top:14px;gap:6px}
+  .panel li{font-size:15px}
+  .cards{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr;gap:0}
+  .form{padding:24px 20px}
+  .brand img{width:96px}
+  .top .btn-sm{padding:9px 13px;font-size:14px}
+  .callbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--ink)}
+  .callbar .btn{flex:1;padding:14px 12px}
+  .callbar .btn-ghost{border-color:#6E6A61;color:#fff}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<p class="pv" id="pv"><b>Preview:</b> a free redesign built for Regal HVAC by Cairnet Integrations. Not the live site.</p>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="Regal HVAC, back to top"><img src="img/regal-logo.png" alt="Regal HVAC" width="1000" height="382"></a>
+    <nav class="nav" aria-label="Main">
+      <div class="links"><a href="#services">Services</a><a href="#guarantee">Guarantee</a><a href="#area">Service area</a><a href="#quote">Contact</a></div>
+      <a class="btn btn-call btn-sm" href="tel:+14162208254"><svg aria-hidden="true"><use href="#i-phone"/></svg>416-220-8254</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="tagline mono">Maximize Your Comfort</p>
+        <h1 id="h1">Heating, cooling and hot water, <em>done right</em> across the GTHA.</h1>
+        <p class="lede">We install, maintain and repair furnaces, air conditioners and tank or tankless water heaters for homes and businesses. Over 15 years in the trade, and every job backed by a 100% satisfaction guarantee.</p>
+        <div class="cta">
+          <a class="btn btn-call" href="tel:+14162208254"><svg aria-hidden="true"><use href="#i-phone"/></svg>Call 416-220-8254</a>
+          <a class="btn btn-ghost" href="#quote">Get a free quote</a>
+        </div>
+        <ul class="chips" aria-label="Why Regal">
+          <li><i></i>100% satisfaction guarantee</li>
+          <li><i class="warm"></i>24/7 emergency service</li>
+          <li><i></i>Mitsair listed contractor</li>
+        </ul>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="tri"></div><div class="half"></div><div class="slab"></div>
+        <div class="dial">
+          <svg viewBox="0 0 320 320" data-dial="hero">
+            <g class="ticks"></g>
+            <circle class="track" cx="160" cy="160" r="128" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="603.19 1000" transform="rotate(135 160 160)"/>
+            <circle class="arc" cx="160" cy="160" r="128" fill="none" stroke="var(--warm)" stroke-width="16" stroke-linecap="round" stroke-dasharray="373.98 1000" transform="rotate(135 160 160)"/>
+            <g class="knob" transform="rotate(302.4 160 160)"><circle cx="288" cy="160" r="13" fill="var(--ink)" stroke="var(--card)" stroke-width="5"/></g>
+          </svg>
+          <div class="read"><div class="deg"><span class="num">21</span><sup>°</sup></div><div class="mode mono"><b>Heat</b> · on</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="proof" aria-label="At a glance">
+    <div class="wrap">
+      <ul>
+        <li><b>15+</b><span>years serving the community</span></li>
+        <li><b>100%</b><span>satisfaction guarantee</span></li>
+        <li><b>2</b><span>kinds of client: homes and businesses</span></li>
+        <li><b>GTHA</b><span>and the areas around it</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="scene" id="services">
+    <div class="scene-head">
+      <div class="wrap">
+        <p class="kicker mono">What we do</p>
+        <h2>One team for every season in your home.</h2>
+        <p class="intro">Heat in January, cool air in July, hot water every morning. We handle all three, from the first quote to the yearly tune-up.</p>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="wrap">
+        <div class="bigdial" aria-hidden="true">
+          <div class="face"></div>
+          <svg viewBox="0 0 320 320" data-dial="big">
+            <g class="ticks"></g>
+            <circle class="track" cx="160" cy="160" r="128" fill="none" stroke-width="18" stroke-linecap="round" stroke-dasharray="603.19 1000" transform="rotate(135 160 160)"/>
+            <circle class="arc" id="big-arc" cx="160" cy="160" r="128" fill="none" stroke="var(--warm)" stroke-width="18" stroke-linecap="round" stroke-dasharray="422.23 1000" transform="rotate(135 160 160)"/>
+            <g class="knob" id="big-knob" transform="rotate(324 160 160)"><circle cx="288" cy="160" r="14" fill="var(--ink)" stroke="var(--stone)" stroke-width="5"/></g>
+          </svg>
+          <div class="read"><div class="deg"><span id="big-num">22</span><sup>°</sup></div><div class="lbl mono" id="big-lbl">Heating</div></div>
+        </div>
+        <div>
+          <div class="tabs" role="group" aria-label="Show a service">
+            <button type="button" data-m="0" aria-pressed="true"><i></i>Heating</button>
+            <button type="button" data-m="1" aria-pressed="false"><i></i>Cooling</button>
+            <button type="button" data-m="2" aria-pressed="false"><i></i>Hot water</button>
+          </div>
+          <div class="panels">
+            <article class="panel on" data-m="0">
+              <h3>Furnaces, installed and kept running.</h3>
+              <p>We install, maintain and replace every type of heating system, with a wide choice of high-efficiency brands. A high-efficiency furnace heats every room evenly and burns less to do it, so the house stays warm and the bill comes down.</p>
+              <ul><li>Installation and replacement</li><li>Scheduled maintenance</li><li>Troubleshooting and repair</li></ul>
+            </article>
+            <article class="panel" data-m="1">
+              <h3>Air conditioning that keeps up.</h3>
+              <p>Blowing warm air, or making a noise it didn't used to? We find the cause and fix it promptly. Buying new, we size the unit to your space so it cools properly without wasting power. Regular servicing keeps it efficient and makes it last longer.</p>
+              <ul><li>AC installation</li><li>Repair and troubleshooting</li><li>Cleaning, inspection and tune-ups</li></ul>
+            </article>
+            <article class="panel" data-m="2">
+              <h3>Tank or tankless, your call.</h3>
+              <p>A tankless heater warms water only when you turn on the tap, so it doesn't run out and you're not paying to keep a tank hot all day. Prefer a tank? We install and service those too, and we'll tell you honestly which suits your home.</p>
+              <ul><li>Tankless and tank installation</li><li>Routine maintenance</li><li>Repairs and troubleshooting</li></ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="more-h">
+    <div class="wrap">
+      <p class="kicker mono rv">And beyond the house</p>
+      <h2 id="more-h" class="rv">More of what we handle.</h2>
+      <div class="cards">
+        <article class="card rv"><svg aria-hidden="true"><use href="#i-building"/></svg><h3>Commercial HVAC</h3><p>Installation, repair and maintenance for commercial properties, from small offices to large industrial buildings.</p></article>
+        <article class="card rv"><svg aria-hidden="true"><use href="#i-leaf"/></svg><h3>Energy-efficient upgrades</h3><p>We help you pick equipment that fits your space and your budget, and uses less energy month after month.</p></article>
+        <article class="card rv"><svg aria-hidden="true"><use href="#i-calendar"/></svg><h3>Scheduled maintenance</h3><p>A regular check, clean and tune-up catches small problems early, before they become a breakdown on the coldest night of the year.</p></article>
+        <article class="card rv"><svg aria-hidden="true"><use href="#i-bolt"/></svg><h3>24/7 emergency service</h3><p>HVAC emergencies don't keep office hours. Call us when the heat or the cooling quits.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec guar" id="guarantee" aria-labelledby="g-h">
+    <div class="shape1" aria-hidden="true"></div><div class="shape2" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="kicker mono rv" id="g-h">Customer satisfaction guaranteed!</p>
+      <blockquote class="rv">“At Regal HVAC, we stand behind our work and offer a 100% satisfaction guarantee. If you are not completely satisfied with our services, we will make it right.”</blockquote>
+      <cite class="mono rv">Our promise, on every job</cite>
+      <div class="why">
+        <div class="rv"><h3>Seasoned technicians</h3><p>Our team is certified, experienced and keeps up with the latest equipment, so you get a straight answer on what's wrong.</p></div>
+        <div class="rv"><h3>Straight advice</h3><p>We recommend what your space actually needs, not the biggest unit on the truck.</p></div>
+        <div class="rv"><h3>Homes and businesses</h3><p>The same care whether it's a family home or a warehouse rooftop.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="how-h">
+    <div class="wrap">
+      <p class="kicker mono rv">How it works</p>
+      <h2 id="how-h" class="rv">From first call to fixed.</h2>
+      <ol class="steps">
+        <li class="rv"><h3>Call or send a request</h3><p>Phone us, or use the short form below. Tell us what's going on and where.</p></li>
+        <li class="rv"><h3>We assess your space</h3><p>We look at what you have and what you need, then recommend the right fix or the right system.</p></li>
+        <li class="rv"><h3>We do the work</h3><p>Installation or repair, done carefully and cleaned up after.</p></li>
+        <li class="rv"><h3>We keep it running</h3><p>Book scheduled maintenance and we'll keep your system at its best, year after year.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec area" id="area" aria-labelledby="area-h">
+    <div class="wrap">
+      <div>
+        <p class="kicker mono rv">Service area</p>
+        <h2 id="area-h" class="rv">The whole GTHA, and the areas around it.</h2>
+        <p class="intro rv">From Toronto to Hamilton and the communities in between. Not sure if you're in range? Call and ask, it takes a minute.</p>
+        <div class="cta rv"><a class="btn btn-call" href="tel:+14162208254"><svg aria-hidden="true"><use href="#i-phone"/></svg>Call 416-220-8254</a></div>
+      </div>
+      <p class="big rv" aria-hidden="true">GT<span>HA</span></p>
+    </div>
+  </section>
+
+  <section class="sec contact" id="quote" aria-labelledby="q-h">
+    <div class="wrap">
+      <div>
+        <p class="kicker mono rv">Contact</p>
+        <h2 id="q-h" class="rv">Get a free quote.</h2>
+        <p class="intro rv">Ask for a complimentary quote, or find out how your home could run more efficiently and cost you less.</p>
+        <div class="info">
+          <div class="rv"><h3>Call</h3><a class="phone" href="tel:+14162208254">416-220-8254</a></div>
+          <div class="rv"><h3>Email</h3><p><a href="mailto:info@regalhvac.ca">info@regalhvac.ca</a></p></div>
+          <div class="rv"><h3>Hours</h3>
+            <dl class="hours">
+              <dt>Monday to Friday</dt><dd>9 a.m. to 5 p.m.</dd>
+              <dt>Saturday and Sunday</dt><dd>Closed</dd>
+              <dt>Emergencies</dt><dd>24/7 emergency service</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <form class="form rv" id="q-form" novalidate>
+        <h3>Request a free quote</h3>
+        <p class="sub">Five quick fields. We'll call or email you back.</p>
+        <div class="two">
+          <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
+        </div>
+        <div class="field"><label for="f-email">Email <span>(optional)</span></label><input id="f-email" name="email" type="email" autocomplete="email"></div>
+        <div class="field"><label for="f-area">Address or neighbourhood</label><input id="f-area" name="area" autocomplete="street-address"></div>
+        <div class="field"><label for="f-msg">What do you need?</label><textarea id="f-msg" name="message" placeholder="e.g. Furnace won't turn on, or a quote for a tankless water heater" required></textarea></div>
+        <button class="btn btn-call" type="submit">Send my request</button>
+        <p class="form-msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><img src="img/regal-logo-light.png" alt="Regal HVAC" width="1000" height="382" loading="lazy"><p>Maximize Your Comfort. Heating, cooling and hot water for homes and businesses across the GTHA.</p></div>
+      <div><h4>Contact</h4><p><a href="tel:+14162208254">416-220-8254</a></p><p><a href="mailto:info@regalhvac.ca">info@regalhvac.ca</a></p></div>
+      <div><h4>Hours</h4><p>Monday to Friday, 9 a.m. to 5 p.m.</p><p>Weekends closed</p><p>24/7 emergency service</p></div>
+    </div>
+    <p class="legal">© Regal HVAC. Preview site by Cairnet Integrations.</p>
+  </div>
+</footer>
+
+<div class="callbar" id="callbar">
+  <a class="btn btn-call" href="tel:+14162208254"><svg aria-hidden="true"><use href="#i-phone"/></svg>Call now</a>
+  <a class="btn btn-ghost" href="#quote">Free quote</a>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1Z"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 21V5l8-2v18M12 8h8v13M2 21h20"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2" stroke-linecap="round"/></g></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15Z"/><path d="M5 19l7-7"/></g></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></g></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+</svg>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var Q = new URLSearchParams(location.search);
+  var JUMP = Q.get('jump');
+  if (JUMP !== null) history.scrollRestoration = 'manual';
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
+  var root = document.documentElement;
+  if (reduced || !hasGsap) root.classList.add('reduced');
+  else root.classList.add('pin');
+
+  /* ---------- dial ticks ---------- */
+  document.querySelectorAll('svg[data-dial] .ticks').forEach(function(g){
+    var ns = 'http://www.w3.org/2000/svg', n = 37;
+    for (var i = 0; i < n; i++){
+      var a = (135 + 270 * i / (n - 1)) * Math.PI / 180, long = i % 6 === 0;
+      var r1 = 146, r2 = long ? 157 : 152;
+      var l = document.createElementNS(ns, 'line');
+      l.setAttribute('x1', 160 + r1 * Math.cos(a)); l.setAttribute('y1', 160 + r1 * Math.sin(a));
+      l.setAttribute('x2', 160 + r2 * Math.cos(a)); l.setAttribute('y2', 160 + r2 * Math.sin(a));
+      l.setAttribute('class', 'tick'); l.setAttribute('stroke-width', long ? 2.4 : 1.4); l.setAttribute('stroke-linecap', 'round');
+      g.appendChild(l);
+    }
+  });
+  var ARC = 603.19;
+  function setDial(arc, knob, v){
+    arc.setAttribute('stroke-dasharray', (ARC * v).toFixed(2) + ' 1000');
+    knob.setAttribute('transform', 'rotate(' + (135 + 270 * v).toFixed(2) + ' 160 160)');
+  }
+
+  /* ---------- header + preview banner ---------- */
+  var top = document.getElementById('top'), pv = document.getElementById('pv'), hero = document.getElementById('hero');
+  function headerState(){
+    root.style.setProperty('--pv-h', Math.max(0, pv.offsetHeight - scrollY) + 'px');
+    top.classList.toggle('solid', scrollY > 40);
+  }
+  addEventListener('scroll', headerState, {passive:true});
+  addEventListener('resize', headerState);
+  headerState();
+
+  /* ---------- preview form: never sends anything ---------- */
+  var f = document.getElementById('q-form');
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var m = f.querySelector('.form-msg');
+    if (!f.name.value.trim() || !f.phone.value.trim() || !f.message.value.trim()){
+      m.textContent = 'Please add your name, a phone number and what you need.'; return;
+    }
+    m.textContent = 'This is a preview, so nothing was sent. On the live site, this goes straight to Regal HVAC.';
+  });
+
+  if (reduced || !hasGsap){ window.__ready = true; return; }
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* ---------- smooth scroll (skipped for ?jump captures) ---------- */
+  var lenis = null;
+  if (JUMP === null && typeof Lenis !== 'undefined'){
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
+    gsap.ticker.lagSmoothing(0);
+  }
+  function scrollToY(y){ if (lenis) lenis.scrollTo(y); else scrollTo({top:y, behavior:'smooth'}); }
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var id = a.getAttribute('href');
+      if (id.length < 2){ e.preventDefault(); scrollToY(0); return; }
+      var t = document.querySelector(id); if (!t) return;
+      e.preventDefault(); scrollToY(t.getBoundingClientRect().top + scrollY - 70);
+    });
+  });
+
+  /* ---------- the dial scene (pinned first, per ordering law) ---------- */
+  var MODES = [
+    {v:.70, t:22, lbl:'Heating',   col:'var(--warm)'},
+    {v:.42, t:23, lbl:'Cooling',   col:'var(--cool)'},
+    {v:.88, t:50, lbl:'Hot water', col:'var(--royal)'}
+  ];
+  var bigArc = document.getElementById('big-arc'), bigKnob = document.getElementById('big-knob');
+  var bigNum = document.getElementById('big-num'), bigLbl = document.getElementById('big-lbl');
+  var panels = document.querySelectorAll('.panel'), tabs = document.querySelectorAll('.tabs button');
+  var cur = -1;
+  function setMode(i){
+    if (i === cur) return; cur = i;
+    panels.forEach(function(p, k){ p.classList.toggle('on', k === i); });
+    tabs.forEach(function(b, k){ b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+    bigArc.style.stroke = MODES[i].col;
+    bigLbl.textContent = MODES[i].lbl;
+  }
+  var sceneST = ScrollTrigger.create({
+    trigger: '#stage', start: 'top top', end: '+=220%', pin: true, scrub: true,
+    onUpdate: function(self){
+      var p = self.progress * 3, i = Math.min(2, Math.floor(p));
+      // ease the needle between modes over the middle of each third
+      var seg = Math.min(2, p), a = Math.floor(Math.min(seg, 1.999)), local = seg - a;
+      var k = Math.max(0, Math.min(1, (local - .7) / .3));
+      var from = MODES[a], to = MODES[Math.min(2, a + 1)];
+      var v = from.v + (to.v - from.v) * k, t = from.t + (to.t - from.t) * k;
+      setDial(bigArc, bigKnob, v);
+      bigNum.textContent = Math.round(t);
+      setMode(i);
+    }
+  });
+  tabs.forEach(function(b){
+    b.addEventListener('click', function(){
+      var m = +b.getAttribute('data-m');
+      scrollToY(sceneST.start + (sceneST.end - sceneST.start) * (m + .45) / 3);
+    });
+  });
+  setMode(0);
+
+  /* ---------- hero intro: words rise, shapes slide together, dial counts up ---------- */
+  var h1 = document.getElementById('h1');
+  h1.setAttribute('aria-label', h1.textContent.replace(/\s+/g, ' ').trim());
+  (function walk(node){
+    Array.prototype.slice.call(node.childNodes).forEach(function(c){
+      if (c.nodeType === 3){
+        var frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(function(word){
+          if (!word) return;
+          if (/^\s+$/.test(word)){ frag.appendChild(document.createTextNode(' ')); return; }
+          var w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+          var s = document.createElement('span'); s.textContent = word; w.appendChild(s);
+          frag.appendChild(w);
+        });
+        c.parentNode.replaceChild(frag, c);
+      } else if (c.nodeType === 1) walk(c);
+    });
+  })(h1);
+  var heroArc = document.querySelector('[data-dial="hero"] .arc'), heroKnob = document.querySelector('[data-dial="hero"] .knob');
+  var heroNum = document.querySelector('.dial .num'), dv = {v:0};
+  var intro = gsap.timeline({defaults:{ease:'power4.out'}});
+  intro.from('#h1 .w > span', {yPercent:110, duration:.95, stagger:.045})
+       .from('.tagline', {opacity:0, x:-16, duration:.7}, .1)
+       .from('.lede, .cta, .chips', {opacity:0, y:18, duration:.8, stagger:.08}, .45)
+       .from('.art .tri', {xPercent:60, yPercent:-30, opacity:0, duration:1.3}, .05)
+       .from('.art .half', {xPercent:-80, opacity:0, duration:1.3}, .15)
+       .from('.art .slab', {yPercent:120, opacity:0, duration:1.1}, .3)
+       .from('.dial', {scale:.86, opacity:0, duration:1.1, ease:'back.out(1.4)'}, .2)
+       .to(dv, {v:.62, duration:1.8, ease:'power3.inOut', onUpdate:function(){
+          setDial(heroArc, heroKnob, dv.v);
+          heroNum.textContent = Math.round(16 + (21 - 16) * dv.v / .62);
+       }}, .45);
+  if (JUMP !== null) intro.progress(1);
+
+  /* ---------- reveals and light parallax ---------- */
+  gsap.utils.toArray('.rv').forEach(function(el){
+    gsap.to(el, {opacity:1, y:0, duration:.8, ease:'power3.out', scrollTrigger:{trigger:el, start:'top 90%', once:true}});
+  });
+  gsap.to('.art .tri', {yPercent:-14, ease:'none', scrollTrigger:{trigger:hero, start:'top top', end:'bottom top', scrub:true}});
+  gsap.to('.guar .shape1', {yPercent:-18, ease:'none', scrollTrigger:{trigger:'.guar', start:'top bottom', end:'bottom top', scrub:true}});
+
+  function settle(){
+    ScrollTrigger.refresh();
+    if (JUMP !== null){
+      scrollTo(0, +JUMP || 0);
+      ScrollTrigger.update();
+      document.querySelectorAll('.rv').forEach(function(el){ el.style.opacity = 1; el.style.transform = 'none'; });
+    }
+    window.__ready = true;
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ requestAnimationFrame(settle); });
+  else addEventListener('load', settle);
+})();
+</script>
+</body>
+</html>
