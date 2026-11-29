@@ -75,10 +75,8 @@ p{margin:0}
 .chips li i{width:8px;height:8px;border-radius:50%;background:var(--royal);flex:none}
 .chips li i.warm{background:var(--warm)}
 
-.art{position:relative;max-width:540px;width:100%;justify-self:end;padding:0 0 64px 64px}
-.art .photo{border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:var(--stone-2)}
-.art .photo img{width:100%;height:100%;object-fit:cover;object-position:30% 50%}
-.dial{position:absolute;left:0;bottom:0;width:58%;aspect-ratio:1/1;border-radius:50%;background:var(--card);box-shadow:0 30px 60px -30px rgba(35,33,29,.45),0 0 0 1px var(--rule)}
+.art{position:relative;max-width:460px;width:100%;justify-self:end}
+.dial{position:relative;width:100%;aspect-ratio:1/1;border-radius:50%;background:var(--card);box-shadow:0 30px 60px -30px rgba(35,33,29,.45),0 0 0 1px var(--rule)}
 .dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .dial .read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .dial .deg{font-family:var(--display);font-weight:800;font-size:clamp(64px,8.4vw,112px);line-height:1;letter-spacing:-.04em;color:var(--ink)}
@@ -212,12 +210,8 @@ html.reduced .rv{opacity:1;transform:none}
 @media (max-width:1000px){
   .nav .links{display:none}
   .hero-grid{grid-template-columns:1fr;gap:0}
-  .art{order:-1;justify-self:stretch;max-width:none;padding:0 0 0 0;margin:0 0 26px}
-  .art .photo{aspect-ratio:16/9;max-height:320px;width:100%}
-  .art .photo img{object-position:40% 50%}
-  .dial{left:auto;right:14px;bottom:-22px;width:150px}
-  .dial .deg{font-size:44px}
-  .dial .mode{font-size:10px;margin-top:4px}
+  .art{order:-1;justify-self:center;width:240px;margin:0 0 28px}
+  .dial .deg{font-size:64px}
   .more-grid{grid-template-columns:1fr}
   html.pin .panel .pic{display:none}
   .more-grid .pic{aspect-ratio:16/9;min-height:0}
@@ -236,9 +230,9 @@ html.reduced .rv{opacity:1;transform:none}
 @media (max-width:640px){
   body{font-size:16px}
   .hero{padding-top:calc(var(--pv-h) + 76px);padding-bottom:44px}
-  .art .photo{aspect-ratio:auto;height:170px;border-radius:20px}
-  .dial{width:126px;right:10px;bottom:-26px}
-  .dial .deg{font-size:38px}
+  .art{width:176px;margin-bottom:22px}
+  .dial .deg{font-size:46px}
+  .dial .mode{font-size:10.5px;margin-top:6px}
   .lede{font-size:17px;margin-top:16px}
   .cta{margin-top:22px}
   .cta .btn{flex:1 1 auto}
@@ -298,7 +292,6 @@ html.reduced .rv{opacity:1;transform:none}
         </ul>
       </div>
       <div class="art" aria-hidden="true">
-        <div class="photo"><img src="img/hero-thermostat.jpg" srcset="img/hero-thermostat-sm.jpg 700w, img/hero-thermostat.jpg 1200w" sizes="(max-width:1000px) 100vw, 540px" alt="" width="1200" height="800" fetchpriority="high"></div>
         <div class="dial">
           <svg viewBox="0 0 320 320" data-dial="hero">
             <g class="ticks"></g>
@@ -363,7 +356,7 @@ html.reduced .rv{opacity:1;transform:none}
               <ul><li>AC installation</li><li>Repair and troubleshooting</li><li>Cleaning, inspection and tune-ups</li></ul>
             </article>
             <article class="panel" data-m="2">
-              <div class="pic"><img src="img/water-flame.jpg" alt="A blue gas flame" width="1200" height="800" loading="lazy"></div>
+              <div class="pic"><img src="img/water-heater-service.jpg" alt="A technician tightening a fitting on a water heater" width="1200" height="1080" loading="lazy"></div>
               <h3>Tank or tankless, your call.</h3>
               <p>A tankless heater warms water only when you turn on the tap, so it doesn't run out and you're not paying to keep a tank hot all day. Prefer a tank? We install and service those too, and we'll tell you honestly which suits your home.</p>
               <ul><li>Tankless and tank installation</li><li>Routine maintenance</li><li>Repairs and troubleshooting</li></ul>
@@ -627,8 +620,6 @@ html.reduced .rv{opacity:1;transform:none}
   intro.from('#h1 .w > span', {yPercent:110, duration:.95, stagger:.045})
        .from('.tagline', {opacity:0, x:-16, duration:.7}, .1)
        .from('.lede, .cta, .chips', {opacity:0, y:18, duration:.8, stagger:.08}, .45)
-       .from('.art .photo', {clipPath:'inset(0 0 100% 0 round 28px)', duration:1.3, ease:'power3.inOut'}, .05)
-       .from('.art .photo img', {scale:1.15, duration:2, ease:'power2.out'}, .05)
        .from('.dial', {scale:.86, opacity:0, duration:1.1, ease:'back.out(1.4)'}, .2)
        .to(dv, {v:.62, duration:1.8, ease:'power3.inOut', onUpdate:function(){
           setDial(heroArc, heroKnob, dv.v);
