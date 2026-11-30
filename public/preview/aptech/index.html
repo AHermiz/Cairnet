@@ -272,7 +272,7 @@ section{position:relative}
 <main id="main">
 <section class="film" id="top" aria-label="Introduction">
   <div class="stage">
-    <img class="poster" src="poster.jpg" alt="A condo tower on Yonge Street in North York at dusk, one suite lit warm." width="1280" height="714">
+    <img class="poster" src="poster.jpg" alt="A condo tower in North York at dusk, one suite lit warm." width="1280" height="720">
     <canvas id="film" aria-hidden="true"></canvas>
     <div class="scrim"></div>
     <div class="grain"></div>
@@ -290,28 +290,28 @@ section{position:relative}
           <a class="rating" href="https://maps.google.com/?cid=15615914812712079042" target="_blank" rel="noopener"><span class="stars" aria-hidden="true">★★★★★</span><b>4.8</b> from 175 Google reviews</a>
         </div></div>
       </div>
-      <div class="beat" data-in="0.15" data-peak="0.23" data-out="0.33">
+      <div class="beat" data-in="0.26" data-peak="0.34" data-out="0.43">
         <div class="wrap"><div class="inner">
           <p class="mono"><i></i>One suite at a time</p>
           <h2>Most of our work happens behind one closet door.</h2>
           <p class="lede">That's where your fan coil lives: the unit that heats and cools a condo suite. When it fails, the whole suite feels it.</p>
         </div></div>
       </div>
-      <div class="beat" data-in="0.36" data-peak="0.45" data-out="0.55">
+      <div class="beat" data-in="0.45" data-peak="0.52" data-out="0.60">
         <div class="wrap"><div class="inner">
           <p class="mono"><i></i>Find the real fault</p>
           <h2>We find what actually failed, and tell you.</h2>
           <p class="lede">A seized motor, a stuck valve, a leak, mould on the coil. We test it, explain it in plain words, and fix only what needs fixing.</p>
         </div></div>
       </div>
-      <div class="beat" data-in="0.58" data-peak="0.67" data-out="0.77">
+      <div class="beat" data-in="0.62" data-peak="0.69" data-out="0.77">
         <div class="wrap"><div class="inner">
           <p class="mono"><i></i>Original parts, clean work</p>
           <h2>Original parts. Covered floors. Nothing left behind.</h2>
           <p class="lede">We repair with original manufacturer parts, so the unit lasts. And we protect your floors and furniture before we open anything.</p>
         </div></div>
       </div>
-      <div class="beat" data-in="0.82" data-peak="0.92" data-out="2">
+      <div class="beat" data-in="0.84" data-peak="0.92" data-out="0.995">
         <div class="wrap"><div class="inner">
           <p class="mono"><i></i>Quiet again</p>
           <h2>Then the suite is just comfortable again.</h2>
@@ -588,36 +588,36 @@ section{position:relative}
   }
   function nearest(i){
     for (var k=0;k<FRAME_COUNT;k++){
-      if (images[i-k] && images[i-k].complete && images[i-k].naturalWidth) return i-k;
-      if (images[i+k] && images[i+k].complete && images[i+k].naturalWidth) return i+k;
+      if (bitmaps.has(i-k)) return i-k;
+      if (bitmaps.has(i+k)) return i+k;
     }
     return -1;
   }
   function drawFrame(i, force){
     if (!force && i === displayed) return;
-    var src = bitmaps.get(i);
-    if (!src){ var n = nearest(i); if (n < 0) return; src = bitmaps.get(n) || images[n]; }
-    var cw = canvas.width, ch = canvas.height, iw = src.width || src.naturalWidth, ih = src.height || src.naturalHeight;
+    var src = bitmaps.get(i), shown = i;
+    if (!src){ shown = nearest(i); if (shown < 0) return; src = bitmaps.get(shown); }
+    var cw = canvas.width, ch = canvas.height, iw = src.width, ih = src.height;
     var s = Math.max(cw/iw, ch/ih), w = iw*s, h = ih*s;
     ctx.drawImage(src, (cw-w)/2, (ch-h)/2, w, h);
-    displayed = i;
+    displayed = shown === i ? i : -1;
   }
   function ensureBitmaps(center){
     if (!window.createImageBitmap || Math.abs(center-bmpCenter) < 3) return;
     bmpCenter = center;
-    var lo = Math.max(0,center-18), hi = Math.min(FRAME_COUNT-1,center+18);
+    var lo = Math.max(0,center-12), hi = Math.min(FRAME_COUNT-1,center+24);
     for (var i=lo;i<=hi;i++){
       (function(i){
-        if (bitmaps.has(i) || decoding.has(i) || !images[i] || !images[i].complete || !images[i].naturalWidth) return;
+        if (bitmaps.has(i) || decoding.has(i) || !images[i]) return;
         decoding.add(i);
         createImageBitmap(images[i]).then(function(b){
           decoding.delete(i);
-          if (Math.abs(i-bmpCenter) > 28){ b.close(); return; }
-          bitmaps.set(i,b); if (i === displayed) drawFrame(i,true);
+          if (Math.abs(i-bmpCenter) > 32){ b.close(); return; }
+          bitmaps.set(i,b); if (i === Math.round(current)) drawFrame(i,true);
         }).catch(function(){ decoding.delete(i); });
       })(i);
     }
-    bitmaps.forEach(function(b,k){ if (k < center-28 || k > center+28){ b.close(); bitmaps.delete(k); } });
+    bitmaps.forEach(function(b,k){ if (k < center-32 || k > center+32){ b.close(); bitmaps.delete(k); } });
   }
 
   function overlays(p){
@@ -630,7 +630,7 @@ section{position:relative}
     var name = chapNames[0][1]; chapNames.forEach(function(c){ if (p >= c[0]) name = c[1]; });
     if (chapEl.textContent !== name) chapEl.textContent = name;
     chapBar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
-    fade.style.opacity = Math.max(0, (p-0.92)/0.08).toFixed(3);
+    fade.style.opacity = Math.max(0, (p-0.95)/0.05).toFixed(3);
   }
 
   function tick(){
@@ -650,9 +650,18 @@ section{position:relative}
     if (JUMP !== null){
       scrollTo(0, +JUMP || 0);
       prog = filmProgress();
-      if (FRAME_COUNT){ current = target = prog*(FRAME_COUNT-1); drawFrame(Math.round(current), true); }
       overlays(prog);
       document.querySelectorAll('.rv-up').forEach(function(el){ el.style.opacity = 1; el.style.transform = 'none'; });
+      if (FRAME_COUNT){
+        current = target = prog*(FRAME_COUNT-1);
+        var want = Math.round(current); bmpCenter = -999; ensureBitmaps(want);
+        var t0 = performance.now();
+        (function wait(){
+          if (bitmaps.has(want) || performance.now()-t0 > 8000){ drawFrame(want, true); window.__ready = true; }
+          else setTimeout(wait, 50);
+        })();
+        return;
+      }
     }
     window.__ready = true;
   }
@@ -668,16 +677,14 @@ section{position:relative}
       function pump(){
         while (inflight < MAX && next < FRAME_COUNT){
           (function(i){
-            var im = new Image(); im.decoding = 'async';
             inflight++;
-            im.onload = im.onerror = function(){
-              inflight--; done++;
-              loaderBar.style.width = (done/FRAME_COUNT*100).toFixed(1)+'%';
-              if (i === 0){ ensureBitmaps(0); drawFrame(0,true); }
-              if (done === FRAME_COUNT){ loaderEl.style.opacity = 0; cb(true); } else pump();
-            };
-            im.src = dir + 'f_' + String(i+1).padStart(4,'0') + '.jpg';
-            images[i] = im;
+            fetch(dir + 'f_' + String(i+1).padStart(4,'0') + '.jpg').then(function(r){ return r.ok ? r.blob() : null; })
+              .catch(function(){ return null; }).then(function(blob){
+                images[i] = blob; inflight--; done++;
+                loaderBar.style.width = (done/FRAME_COUNT*100).toFixed(1)+'%';
+                if (i < 24){ bmpCenter = -999; ensureBitmaps(0); }
+                if (done === FRAME_COUNT){ loaderEl.style.opacity = 0; cb(true); } else pump();
+              });
           })(next++);
         }
       }
