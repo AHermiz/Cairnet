@@ -53,6 +53,10 @@ a{color:inherit}
 .nav{display:flex;align-items:center;gap:26px;font-weight:600;font-size:15px}
 .nav a{text-decoration:none;color:var(--cream);opacity:.85}
 .nav a:hover{opacity:1;color:var(--copper-hi)}
+.nav a.nl[aria-current="true"]{opacity:1;color:var(--copper-hi)}
+.tabs{display:none}
+html{scroll-padding-top:96px}
+@media (max-width:1020px){html{scroll-padding-top:136px}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 22px;border-radius:6px;font-family:var(--body);font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,background-color .2s,color .2s}
 .btn:active{transform:translateY(1px)}
 .btn svg{width:19px;height:19px;flex:none}
@@ -201,6 +205,11 @@ footer{background:#0E0C0C;padding:64px 0 48px;color:var(--muted);font-size:15.5p
 
 @media (max-width:1020px){
   .nav .nl{display:none}
+  /* section tabs: the header's links become a swipeable row */
+  .tabs{display:flex;gap:2px;height:44px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:0 14px;background:rgba(21,18,19,.94);border-top:1px solid var(--line-d);-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{color:var(--cream);opacity:.88;text-decoration:none;font-weight:600;font-size:14px;padding:9px 10px;border-radius:4px;white-space:nowrap}
+  .tabs a[aria-current="true"]{opacity:1;color:var(--copper-hi)}
   .svc{grid-template-columns:1fr 1fr}
   .team-grid,.contact-grid{grid-template-columns:1fr;gap:44px}
   .proof ul{grid-template-columns:1fr 1fr}
@@ -212,7 +221,7 @@ footer{background:#0E0C0C;padding:64px 0 48px;color:var(--muted);font-size:15.5p
   .top .wrap{height:66px}
   .brand img{height:38px}
   .top .btn{display:none}
-  .hero{padding:120px 0 48px;min-height:88svh}
+  .hero{padding:160px 0 48px;min-height:88svh}
   .hero::before{background:linear-gradient(0deg,rgba(15,12,12,.96) 0%,rgba(15,12,12,.86) 48%,rgba(15,12,12,.45) 78%,rgba(15,12,12,.55) 100%)}
   .hero-bg img{object-position:70% 40%}
   .cta .btn{flex:1 1 100%}
@@ -245,11 +254,13 @@ footer{background:#0E0C0C;padding:64px 0 48px;color:var(--muted);font-size:15.5p
     <nav class="nav" aria-label="Main">
       <a class="nl" href="#services">Services</a>
       <a class="nl" href="#work">Our work</a>
+      <a class="nl" href="#how">How it works</a>
       <a class="nl" href="#team">Team</a>
       <a class="nl" href="#quote">Free quote</a>
       <a class="btn btn-call" href="tel:+16475013365"><svg aria-hidden="true"><use href="#i-phone"/></svg>(647) 501-3365</a>
     </nav>
   </div>
+  <nav class="tabs" aria-label="Sections"><a href="#services">Services</a><a href="#work">Our work</a><a href="#how">How it works</a><a href="#team">Team</a><a href="#quote">Free quote</a></nav>
 </header>
 
 <section class="hero" id="hero">
@@ -618,6 +629,16 @@ footer{background:#0E0C0C;padding:64px 0 48px;color:var(--muted);font-size:15.5p
     (function m(t){ d.push(t - last); last = t; requestAnimationFrame(m); })(last);
     setInterval(function(){ var s = d.slice().sort(function(a,b){return a-b}); console.log('[jank] p95', s[Math.floor(s.length*.95)|0].toFixed(1), 'max', s[s.length-1].toFixed(1)); d = []; }, 2000);
   }
+})();
+</script>
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tabs a, .nav a.nl'));
+  function mark(){var y=innerHeight*.35;tabs.forEach(function(a){a.removeAttribute('aria-current');});
+    var cur=null;['#services','#work','#how','#team','#quote'].forEach(function(h){var s=document.querySelector(h);if(s&&s.getBoundingClientRect().top<=y)cur=h;});
+    if(cur)tabs.forEach(function(a){if(a.getAttribute('href')===cur)a.setAttribute('aria-current','true');});}
+  addEventListener('scroll',mark,{passive:true});mark();
 })();
 </script>
 </body>
