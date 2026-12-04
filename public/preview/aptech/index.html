@@ -21,7 +21,8 @@
 :root{
   --paper:#F5F2EC; --paper-2:#ECE7DE; --paper-3:#DED7CA; --card:#FBFAF7;
   --ink:#1C2125; --ink-2:#3E464C; --muted:#5B6268;
-  --copper:#9A4A22; --copper-hi:#B5602F; --copper-soft:#E9D3C4;
+  --accent:#1B5E9E; --accent-hi:#2A78C2; --accent-soft:#D3E3F2; --accent-dark:#164E85; --accent-on-dark:#9CC6EE;
+  --flame:#C8232B; --flame-bright:#E5262B;   /* from the logo: blue drop, red flame */
   --verdi:#2D6760; --verdi-soft:#D5E4E0;
   --night:#10151C;
   --line:rgba(28,33,37,.14); --line-2:rgba(28,33,37,.08);
@@ -42,7 +43,7 @@ p{margin:0}
 .mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
 .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;z-index:99}
 .skip:focus{left:8px}
-:focus-visible{outline:3px solid var(--copper-hi);outline-offset:3px}
+:focus-visible{outline:3px solid var(--accent-hi);outline-offset:3px}
 
 /* ---------- header ---------- */
 .pv{position:relative;z-index:60;margin:0;background:#0B0F14;color:#B9BEC3;font-size:13.5px;line-height:1.4;text-align:center;padding:8px 16px}
@@ -53,8 +54,8 @@ p{margin:0}
 .head .tel{font-family:var(--display);font-weight:700;font-size:18px;text-decoration:none;white-space:nowrap}
 .head .tel small{display:block;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font:600 16px/1 var(--body);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
-.btn-copper{background:var(--copper);color:#fff}
-.btn-copper:hover{background:#86401D}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-accent:hover{background:var(--accent-dark)}
 .btn-ghost{border-color:currentColor;color:inherit;background:transparent}
 .btn-ghost:hover{background:rgba(255,255,255,.12)}
 .btn-ink{background:var(--ink);color:#fff}
@@ -81,8 +82,8 @@ html{scroll-snap-type:y proximity}
 .beat.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease .15s,transform .7s cubic-bezier(.2,.7,.2,1) .15s,visibility 0s}
 .beat .wrap{color:#fff}
 .beat .inner{max-width:620px;pointer-events:auto}
-.beat .mono{color:#F3D6BF;display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.beat .mono i{display:inline-block;width:28px;height:1px;background:currentColor}
+.beat .mono{color:#CFE3F6;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.beat .mono i{display:inline-block;width:28px;height:2px;background:var(--flame-bright)}
 .beat h1{font-size:clamp(32px,min(4.8vw,7vh),64px)}
 .beat-hero .inner{max-width:700px}
 .beat h2{font-size:clamp(30px,4.2vw,52px)}
@@ -101,7 +102,7 @@ html{scroll-snap-type:y proximity}
 .stops button::after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:2px;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
 .stops button:hover{color:#fff}
 .stops button[aria-current="step"]{color:#fff}
-.stops button[aria-current="step"]::after{transform:scaleX(1)}
+.stops button[aria-current="step"]::after{transform:scaleX(1);background:var(--flame-bright)}
 .skip-intro{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;color:#fff;font:600 14px/1 var(--body);text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:10px 16px;background:rgba(10,14,20,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .skip-intro:hover{background:rgba(10,14,20,.6)}
 .next-cue{position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--pv-h,0px));color:rgba(255,255,255,.75);font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;transition:opacity .4s}
@@ -120,13 +121,13 @@ html{scroll-snap-type:y proximity}
 .tabs{display:flex;gap:2px;align-items:center;flex:1;justify-content:center}
 .tabs a{font:600 14.5px/1 var(--body);color:var(--ink-2);text-decoration:none;padding:10px 12px;border-radius:8px;white-space:nowrap}
 .tabs a:hover{background:var(--paper-2);color:var(--ink)}
-.tabs a[aria-current="true"]{color:var(--copper);background:var(--paper-2)}
+.tabs a[aria-current="true"]{color:var(--accent);background:var(--paper-2);box-shadow:inset 0 -2px 0 var(--flame)}
 
 /* ---------- sections ---------- */
 section{position:relative}
 .sec{padding:112px 0}
-.eyebrow{display:flex;align-items:center;gap:12px;color:var(--copper);margin-bottom:18px}
-.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+.eyebrow{display:flex;align-items:center;gap:12px;color:var(--accent);margin-bottom:18px}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--flame)}
 .sec h2{font-size:clamp(32px,3.8vw,48px);max-width:760px}
 .sec .intro{font-size:19px;color:var(--ink-2);max-width:640px;margin-top:18px}
 
@@ -138,20 +139,20 @@ section{position:relative}
 .proof a:hover{background:var(--paper-2)}
 .proof b{display:block;font-family:var(--display);font-size:26px;letter-spacing:-.02em;line-height:1.1}
 .proof span{display:block;color:var(--muted);font-size:15px;margin-top:6px}
-.proof .go{display:block;margin-top:12px;color:var(--copper);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.proof .go{display:block;margin-top:12px;color:var(--accent);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
 
 .doors{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;margin-top:56px}
 .door{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:36px;display:grid;align-content:start;gap:18px;position:relative}
 .door.main{background:var(--ink);color:#F1EEE8;border-color:var(--ink)}
-.door .mono{color:var(--copper)}
-.door.main .mono{color:#E8B593}
+.door .mono{color:var(--accent)}
+.door.main .mono{color:var(--accent-on-dark)}
 .door h3{font-size:30px}
 .door p{color:var(--ink-2)}
 .door.main p{color:rgba(241,238,232,.82)}
 .door ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .door li{display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start}
-.door li::before{content:"";width:10px;height:10px;margin-top:8px;border:1.5px solid var(--copper);transform:rotate(45deg)}
-.door.main li::before{border-color:#E8B593}
+.door li::before{content:"";width:10px;height:10px;margin-top:8px;border:1.5px solid var(--accent);transform:rotate(45deg)}
+.door.main li::before{border-color:var(--accent-on-dark)}
 .door .who{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font:500 12px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:8px 10px;border:1px solid currentColor;border-radius:999px;opacity:.85}
 
@@ -163,12 +164,12 @@ section{position:relative}
 .svc .why{font-size:15px;color:var(--verdi);border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
 
 .plan{background:var(--ink);color:#F1EEE8}
-.plan .eyebrow{color:#E8B593}
+.plan .eyebrow{color:var(--accent-on-dark)}
 .plan .intro{color:rgba(241,238,232,.82)}
 .plan-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;margin-top:56px;align-items:start}
 .checks{list-style:none;margin:0;padding:0;counter-reset:c}
 .checks li{counter-increment:c;display:grid;grid-template-columns:52px 1fr;gap:16px;padding:20px 0;border-top:1px solid rgba(241,238,232,.14)}
-.checks li::before{content:counter(c,decimal-leading-zero);font:500 13px/1.9 var(--mono);color:#E8B593}
+.checks li::before{content:counter(c,decimal-leading-zero);font:500 13px/1.9 var(--mono);color:var(--accent-on-dark)}
 .checks b{display:block;font-family:var(--display);font-size:19px;letter-spacing:-.01em}
 .checks span{color:rgba(241,238,232,.78);font-size:16px}
 .board-quote{border:1px solid rgba(241,238,232,.18);border-radius:14px;padding:32px;position:sticky;top:calc(var(--head) + 32px)}
@@ -182,7 +183,7 @@ section{position:relative}
 .gallery img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:6px}
 .gallery figcaption{font-size:15px;color:var(--ink-2)}
 .gallery figcaption .mono{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
-.more-link{display:inline-flex;align-items:center;gap:8px;margin-top:28px;color:var(--copper);font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+.more-link{display:inline-flex;align-items:center;gap:8px;margin-top:28px;color:var(--accent);font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
 
 .reviews{background:var(--paper-2)}
 .rv-head{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap}
@@ -199,7 +200,7 @@ section{position:relative}
 
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px;counter-reset:s}
 .step{border-top:2px solid var(--ink);padding-top:22px;display:grid;align-content:start;gap:10px}
-.step .mono{color:var(--copper)}
+.step .mono{color:var(--accent)}
 .step h3{font-size:23px}
 .step p{color:var(--ink-2)}
 
@@ -215,14 +216,14 @@ section{position:relative}
 
 .quote{background:var(--ink);color:#F1EEE8}
 .quote-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:start}
-.quote .eyebrow{color:#E8B593}
+.quote .eyebrow{color:var(--accent-on-dark)}
 .quote .intro{color:rgba(241,238,232,.82)}
-.quote .call-big{display:inline-block;margin-top:28px;font-family:var(--display);font-weight:700;font-size:clamp(28px,3vw,38px);text-decoration:none;color:#fff;border-bottom:2px solid var(--copper-hi)}
+.quote .call-big{display:inline-block;margin-top:28px;font-family:var(--display);font-weight:700;font-size:clamp(28px,3vw,38px);text-decoration:none;color:#fff;border-bottom:2px solid var(--accent-hi)}
 .form{background:var(--paper);color:var(--ink);border-radius:14px;padding:36px;display:grid;gap:18px}
 .form label{display:grid;gap:7px;font-weight:600;font-size:15px}
 .form label span.opt{font-weight:400;color:var(--muted)}
 .form input,.form select,.form textarea{font:400 16px/1.4 var(--body);color:var(--ink);background:#fff;border:1.5px solid var(--paper-3);border-radius:10px;padding:13px 14px;width:100%}
-.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--copper);outline:none;box-shadow:0 0 0 3px var(--copper-soft)}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
 .form textarea{min-height:110px;resize:vertical}
 .form .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .form .btn{width:100%}
@@ -323,7 +324,7 @@ section{position:relative}
       <a href="#services">Services</a><a href="#maintenance">Maintenance</a><a href="#work">Our work</a><a href="#reviews">Reviews</a><a href="#hours">Area &amp; hours</a>
     </nav>
     <a class="tel" href="tel:+18007238305"><small>Call us, 7 days</small>1-800-723-8305</a>
-    <a class="btn btn-copper" href="#quote">Get a quote</a>
+    <a class="btn btn-accent" href="#quote">Get a quote</a>
   </div>
 </header>
 
@@ -345,7 +346,7 @@ section{position:relative}
           <h1>Condo heating and cooling for North York and the GTA.</h1>
           <p class="lede">Fan coils, heat pumps, retrofits and building maintenance for suite owners, boards and property managers across the GTA. Houses too.</p>
           <div class="ctas">
-            <a class="btn btn-copper" href="tel:+18007238305"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call 1-800-723-8305</a>
+            <a class="btn btn-accent" href="tel:+18007238305"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call 1-800-723-8305</a>
             <a class="btn btn-ghost" href="#quote">Get a free quote</a>
           </div>
           <a class="rating" href="https://maps.google.com/?cid=15615914812712079042" target="_blank" rel="noopener"><span class="stars" aria-hidden="true">★★★★★</span><b>4.8</b> from 175 Google reviews</a>
@@ -384,7 +385,7 @@ section{position:relative}
           <p class="mono"><i></i>Quiet again</p>
           <h2>Then the suite is just comfortable again.</h2>
           <div class="ctas">
-            <a class="btn btn-copper" href="tel:+18007238305">Call 1-800-723-8305</a>
+            <a class="btn btn-accent" href="tel:+18007238305">Call 1-800-723-8305</a>
             <a class="btn btn-ghost" href="#quote">Get a free quote</a>
           </div>
         </div></div>
@@ -484,7 +485,7 @@ section{position:relative}
         <p class="stars" aria-label="5 stars">★★★★★</p>
         <blockquote>"I never leave a comment for people that maintained our systems. These guys did the most complete yearly maintenance for our building. We always have few flood even after yearly maintenance. Not even one this year. Aptech promised and they delivered. As a board member I am proud to have hired APTECH."</blockquote>
         <cite>Loushan, board member · Google review, 3 years ago</cite>
-        <a class="btn btn-copper" href="#quote">Quote for my building</a>
+        <a class="btn btn-accent" href="#quote">Quote for my building</a>
       </aside>
     </div>
   </div>
@@ -585,7 +586,7 @@ section{position:relative}
         <label>Area<input name="area" autocomplete="address-level2" placeholder="e.g. North York"></label>
       </div>
       <label>What's happening?<textarea name="msg" placeholder="e.g. Fan coil is blowing cold air and making a rattling noise"></textarea></label>
-      <button class="btn btn-copper" type="submit">Request my free quote</button>
+      <button class="btn btn-accent" type="submit">Request my free quote</button>
       <p class="form-msg" role="status">This is a preview of the new site, so the form isn't connected yet. To book now, call 1-800-723-8305.</p>
     </form>
   </div>
@@ -609,7 +610,7 @@ section{position:relative}
 </footer>
 
 <div class="callbar" role="navigation" aria-label="Quick contact">
-  <a class="btn btn-copper" href="tel:+18007238305"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call now</a>
+  <a class="btn btn-accent" href="tel:+18007238305"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call now</a>
   <a class="btn btn-ink" href="#quote">Free quote</a>
 </div>
 
