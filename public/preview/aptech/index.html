@@ -278,7 +278,8 @@ section{position:relative}
   /* film: show the whole 4:3 picture full width under the header, copy over its lower edge */
   .media{top:var(--head);bottom:auto;height:calc(100vw * .75)}
   .scrim{top:var(--head);background:linear-gradient(180deg,rgba(10,14,20,.25) 0%,rgba(10,14,20,0) 35%,rgba(10,14,20,.55) 68%,var(--night) 100%);height:calc(100vw * .75);bottom:auto}
-  .beat,.beat-hero{top:calc(var(--head) + 100vw * .75 - 28px);bottom:auto}
+  .beat,.beat-hero{top:calc(var(--head) + 100vw * .75 - 28px);bottom:calc(130px + env(safe-area-inset-bottom));display:flex;align-items:center}
+  .beat .wrap{width:100%}
   .beat .mono{margin-bottom:10px}
   .beat h1{font-size:30px}
   .beat h2{font-size:27px}
