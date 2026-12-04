@@ -293,6 +293,22 @@ details p{margin-top:10px;max-width:60em}
   .shot img{transition:none}
   .shot:hover img{transform:none}
 }
+
+/* section tabs: jump straight to what you came for (inline when there's room, a swipeable row below) */
+html{scroll-padding-top:124px}
+.tabs{display:flex;align-items:center;gap:2px}
+.tabs a{font:600 14.5px/1 var(--body);color:var(--ink);text-decoration:none;padding:10px 11px;border-radius:4px;white-space:nowrap}
+.tabs a:hover{background:var(--paper-2)}
+.tabs a[aria-current="true"]{color:var(--copper);background:var(--paper-2)}
+@media (min-width:1180px){.tabs{flex:1;justify-content:center;gap:0}.tabs a{padding:10px 9px}.top-phone span{white-space:nowrap}}
+@media (max-width:1179px){
+  .tabs{order:9;flex:0 0 calc(100% + 48px);margin:0 -24px;padding:0 14px;height:44px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line);background:transparent;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{font-size:14px;padding:9px 10px}
+  .top .wrap{flex-wrap:wrap;row-gap:0}
+  .top .wrap{height:auto;min-height:64px}
+  .brand{flex:1 1 0;min-width:0}.top-actions{flex:none}
+}
 </style>
 </head>
 <body>
@@ -305,6 +321,7 @@ details p{margin-top:10px;max-width:60em}
       <img class="sign" src="assets/sign.webp" width="300" height="202" alt="A &amp; Y Plumbing wooden welcome sign logo">
       <span class="brand-name">A &amp; Y Plumbing<small>Plumbing · Drains · Waterproofing</small></span>
     </a>
+    <nav class="tabs" aria-label="Sections"><a href="#svc">Services</a><a href="#work">Our work</a><a href="#reviews">Reviews</a><a href="#how">How it works</a><a href="#estimate">Hours &amp; area</a></nav>
     <div class="top-actions">
       <a class="top-phone" href="tel:+14168357986"><span>Call us, 24/7 for emergencies</span>416-835-7986</a>
       <a class="btn btn-ghost" href="#estimate">Free estimate</a>
@@ -361,7 +378,7 @@ details p{margin-top:10px;max-width:60em}
   </div>
 </section>
 
-<section class="intro" aria-labelledby="rooms">
+<section class="intro" id="svc" aria-labelledby="rooms">
   <div class="wrap">
     <h2 id="rooms">Which part of your home can we help with?</h2>
     <p>Follow the pipe down through the house. Every service we offer is listed below, room by room. If you don't see your problem, call us anyway. Chances are we've fixed it before.</p>
@@ -528,7 +545,7 @@ details p{margin-top:10px;max-width:60em}
   </div>
 </section>
 
-<section class="work" aria-labelledby="work-h">
+<section class="work" id="work" aria-labelledby="work-h">
   <div class="wrap">
     <h2 id="work-h" class="sec-h">Some of our work, behind the walls and below ground.</h2>
     <div class="carousel" data-carousel>
@@ -550,7 +567,7 @@ details p{margin-top:10px;max-width:60em}
   </div>
 </section>
 
-<section class="reviews" aria-labelledby="rv-h">
+<section class="reviews" id="reviews" aria-labelledby="rv-h">
   <div class="wrap">
     <div class="rv-head">
       <h2 id="rv-h" class="sec-h">What our customers say</h2>
@@ -584,7 +601,7 @@ details p{margin-top:10px;max-width:60em}
   </div>
 </section>
 
-<section class="how" aria-labelledby="how-h">
+<section class="how" id="how" aria-labelledby="how-h">
   <div class="wrap">
     <h2 id="how-h" class="sec-h">How it works</h2>
     <ol class="steps">
@@ -838,6 +855,15 @@ window.addEventListener('DOMContentLoaded',function(){
     (document.fonts?document.fonts.ready:Promise.resolve()).then(function(){requestAnimationFrame(done);});
   }
 });
+</script>
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tabs a')),secs=tabs.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function mark(){var y=innerHeight*.35,cur=-1;secs.forEach(function(s,k){if(s&&s.getBoundingClientRect().top<=y)cur=k;});
+    tabs.forEach(function(a,k){if(k===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
+  addEventListener('scroll',mark,{passive:true});mark();
+})();
 </script>
 </body>
 </html>
