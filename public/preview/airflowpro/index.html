@@ -653,6 +653,12 @@ footer a:hover{color:#fff;text-decoration:underline}
   var FRAME_COUNT = 0, images = [], loaded = 0, current = 0, target = 0, displayed = -1, progress = 0;
   var bitmaps = new Map(), decoding = new Set(), bmpCenter = -999, B_AHEAD = 18, B_KEEP = 28;
   var dpr = Math.min(devicePixelRatio || 1, 1.5);
+  /* Size everything from the stage (100svh), not the window: on iPhones the window
+     height changes every time Safari's address bar shows or hides, and resizing the
+     canvas then makes the picture and the snow jump. */
+  var stage = document.getElementById('stage');
+  function stageW(){ return stage.clientWidth || innerWidth; }
+  function stageH(){ return stage.clientHeight || innerHeight; }
 
   function beatAlpha(b, p){
     if (p < b.in || p > b.out) return 0;
@@ -671,12 +677,15 @@ footer a:hover{color:#fff;text-decoration:underline}
   }
   function filmProgress(){
     var r = film.getBoundingClientRect();
-    var span = r.height - innerHeight;
+    var span = r.height - stageH();
     return span <= 0 ? 0 : Math.max(0, Math.min(1, -r.top / span));
   }
   function sizeCanvas(){
-    cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+    var w = Math.round(stageW() * dpr), h = Math.round(stageH() * dpr);
+    if (w === cv.width && h === cv.height) return false;
+    cv.width = w; cv.height = h;
     displayed = -1;
+    return true;
   }
   function nearest(i){
     for (var d = 0; d < FRAME_COUNT; d++){
@@ -723,7 +732,7 @@ footer a:hover{color:#fff;text-decoration:underline}
   /* pos is fractional: two neighbouring frames are blended, so the light change
      glides at any scroll speed in both directions instead of stepping frame to frame. */
   function drawFrame(pos, force){
-    var key = Math.round(pos * 8) / 8;
+    var key = Math.round(pos * 256) / 256; /* fine steps so a lights-on change glides, not steps */
     if (key === displayed && !force) return;
     var i0 = Math.floor(pos), i1 = Math.min(FRAME_COUNT - 1, i0 + 1), a = pos - i0;
     var f0 = frameSrc(i0); if (!f0) return;
@@ -808,7 +817,7 @@ footer a:hover{color:#fff;text-decoration:underline}
       return Promise.resolve();
     }
     sizeCanvas();
-    addEventListener('resize', function(){ sizeCanvas(); drawFrame(current, true); });
+    addEventListener('resize', function(){ if (sizeCanvas()) drawFrame(current, true); });
     return fetch('film.json', {cache:'no-cache'}).then(function(r){ return r.json(); }).then(loadFrames).then(function(ok){
       if (!ok) throw 0;
       drawFrame(0, true);
@@ -832,7 +841,11 @@ footer a:hover{color:#fff;text-decoration:underline}
     rg.addColorStop(0,'rgba(255,255,255,1)'); rg.addColorStop(.45,'rgba(255,255,255,.55)'); rg.addColorStop(1,'rgba(255,255,255,0)');
     g.fillStyle = rg; g.fillRect(0,0,32,32);
     function size(){
-      W = sc.width = Math.round(innerWidth * dpr); H = sc.height = Math.round(innerHeight * dpr);
+      var w = Math.round(stageW() * dpr), h = Math.round(stageH() * dpr);
+      if (w === W && h === H) return; /* height-only blips (address bar) keep the same flakes */
+      var keep = W && w === W;
+      W = sc.width = w; H = sc.height = h;
+      if (keep) return;
       var n = phone ? 38 : 70; flakes = [];
       for (var i = 0; i < n; i++) flakes.push(mk(true));
     }
