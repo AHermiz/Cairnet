@@ -288,6 +288,21 @@ footer a:hover{color:#fff;text-decoration:underline}
 .rv-up{opacity:0;transform:translateY(26px)}
 .no-js .rv-up,.reduced .rv-up{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv-up{opacity:1;transform:none}.moment .when i,.scroll-hint i{animation:none}}
+
+/* section tabs: jump straight to what you came for (inline when there's room, a swipeable row below) */
+html{scroll-padding-top:130px}
+.tabs{display:flex;align-items:center;gap:2px}
+.tabs a{font:600 14.5px/1 var(--body);color:currentColor;text-decoration:none;padding:10px 11px;border-radius:4px;white-space:nowrap}
+.tabs a:hover{background:rgba(127,140,155,.16)}
+.tabs a[aria-current="true"]{color:var(--ember-hi);background:rgba(127,140,155,.16)}
+@media (min-width:1240px){.tabs{flex:1;justify-content:center}}
+@media (max-width:1239px){
+  .tabs{order:9;flex:0 0 calc(100% + 48px);margin:0 -24px;padding:0 14px;height:44px;overflow-x:auto;scrollbar-width:none;border-top:1px solid rgba(241,245,248,.16);background:rgba(5,16,26,.55);-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{font-size:14px;padding:9px 10px}
+  .top .wrap{flex-wrap:wrap;row-gap:0}
+  .top .wrap{height:auto;min-height:76px}.brand{flex:1 1 0}.top-cta{flex:none}.top.solid .tabs{background:rgba(241,245,248,.96);border-top-color:var(--line)}.tabs{margin:0 -24px}
+}
 </style>
 </head>
 <body>
@@ -299,6 +314,7 @@ footer a:hover{color:#fff;text-decoration:underline}
       <img class="seal" src="assets/afp-seal.png" alt="" width="50" height="50">
       <span class="brand-name">Air Flow Pro<small>Heating · Ventilation · Air Conditioning</small></span>
     </a>
+    <nav class="tabs" aria-label="Sections"><a href="#services">Services</a><a href="#work">Our work</a><a href="#reviews">Reviews</a><a href="#how">How it works</a><a href="#quote">Service area</a></nav>
     <div class="top-cta">
       <a class="top-phone" href="tel:+14165181512"><span>24/7 emergency line</span><b>416-518-1512</b></a>
       <a class="btn btn-call" href="#quote">Get a quote</a>
@@ -422,7 +438,7 @@ footer a:hover{color:#fff;text-decoration:underline}
   </div>
 </section>
 
-<section class="work sec" aria-labelledby="work-h">
+<section class="work sec" id="work" aria-labelledby="work-h">
   <div class="wrap">
     <div class="sec-head rv-up">
       <p class="eyebrow amber">Our work</p>
@@ -969,6 +985,15 @@ footer a:hover{color:#fff;text-decoration:underline}
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
     update();
   });
+})();
+</script>
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tabs a')),secs=tabs.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function mark(){var y=innerHeight*.35,cur=-1;secs.forEach(function(s,k){if(s&&s.getBoundingClientRect().top<=y)cur=k;});
+    tabs.forEach(function(a,k){if(k===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
+  addEventListener('scroll',mark,{passive:true});mark();
 })();
 </script>
 </body>
