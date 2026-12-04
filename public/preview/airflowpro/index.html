@@ -109,6 +109,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-stretch:78%;font-weight:800;li
   .beat h1{font-size:clamp(38px,10.5vw,52px)}
   .beat .lede{font-size:17px}
   .cta-row .btn{flex:1 1 0;padding:0 14px}
+  .stage .poster{inset:auto;top:11%;left:-18.6%;width:130%;height:auto;object-fit:fill} /* same wide view as the phone film */
   .beat-1 .cta-row{display:none} /* the sticky call bar carries the same two buttons on phones */
   .scroll-hint{display:none}
 }
@@ -684,15 +685,54 @@ footer a:hover{color:#fff;text-decoration:underline}
     }
     return -1;
   }
-  function drawFrame(i, force){
-    if (i === displayed && !force) return;
-    var src = bitmaps.get(i), idx = i;
-    if (!src){ idx = nearest(i); if (idx < 0) return; src = bitmaps.get(idx) || images[idx]; }
+  /* Phones get a wide view: the whole frame scaled to ~1.3x the screen width near
+     the top, fading into the night colour above and below, instead of a tight crop. */
+  var NIGHT = '#0B1622';
+  function phoneRect(src){
     var iw = src.width || src.naturalWidth, ih = src.height || src.naturalHeight;
-    var cw = cv.width, ch = cv.height, s = Math.max(cw / iw, ch / ih);
-    var w = iw * s, h = ih * s, x = (cw - w) * 0.48, y = (ch - h) * 0.6;
-    ctx.drawImage(src, x, y, w, h);
-    displayed = (src === bitmaps.get(i)) ? i : -1;
+    var fw = cv.width * 1.3, fh = fw * ih / iw;
+    return {x: (cv.width - fw) * 0.62, y: cv.height * 0.11, w: fw, h: fh};
+  }
+  function frameSrc(i){
+    var src = bitmaps.get(i);
+    if (src) return {src: src, exact: true};
+    var idx = nearest(i); if (idx < 0) return null;
+    return {src: bitmaps.get(idx) || images[idx], exact: false};
+  }
+  function paint(src, alpha){
+    ctx.globalAlpha = alpha;
+    if (phone){
+      var r = phoneRect(src);
+      ctx.drawImage(src, r.x, r.y, r.w, r.h);
+    } else {
+      var iw = src.width || src.naturalWidth, ih = src.height || src.naturalHeight;
+      var cw = cv.width, ch = cv.height, s = Math.max(cw / iw, ch / ih), w = iw * s, h = ih * s;
+      ctx.drawImage(src, (cw - w) * 0.48, (ch - h) * 0.6, w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function phoneEdges(src){
+    var r = phoneRect(src), e = r.h * 0.16, g;
+    g = ctx.createLinearGradient(0, r.y, 0, r.y + e);
+    g.addColorStop(0, NIGHT); g.addColorStop(1, 'rgba(11,22,34,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, r.y - 1, cv.width, e + 1);
+    g = ctx.createLinearGradient(0, r.y + r.h - e * 1.4, 0, r.y + r.h);
+    g.addColorStop(0, 'rgba(11,22,34,0)'); g.addColorStop(1, NIGHT);
+    ctx.fillStyle = g; ctx.fillRect(0, r.y + r.h - e * 1.4, cv.width, e * 1.4 + 1);
+  }
+  /* pos is fractional: two neighbouring frames are blended, so the light change
+     glides at any scroll speed in both directions instead of stepping frame to frame. */
+  function drawFrame(pos, force){
+    var key = Math.round(pos * 8) / 8;
+    if (key === displayed && !force) return;
+    var i0 = Math.floor(pos), i1 = Math.min(FRAME_COUNT - 1, i0 + 1), a = pos - i0;
+    var f0 = frameSrc(i0); if (!f0) return;
+    var f1 = a > 0.02 && i1 !== i0 ? frameSrc(i1) : null;
+    if (phone){ ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, cv.width, cv.height); }
+    paint(f0.src, 1);
+    if (f1 && f1.src !== f0.src) paint(f1.src, a);
+    if (phone) phoneEdges(f0.src);
+    displayed = (f0.exact && (!f1 || f1.exact)) ? key : -1;
   }
   function ensureBitmaps(center){
     if (!window.createImageBitmap || Math.abs(center - bmpCenter) < 3) return;
@@ -706,7 +746,7 @@ footer a:hover{color:#fff;text-decoration:underline}
         decoding.delete(i);
         if (Math.abs(i - bmpCenter) > B_KEEP){ b.close(); return; }
         bitmaps.set(i, b);
-        if (i === Math.round(current)) drawFrame(i, true);
+        if (Math.abs(i - current) < 1.5) drawFrame(current, true);
       }).catch(function(){ decoding.delete(i); });
     })(i);
     Array.from(bitmaps.keys()).forEach(function(k){
@@ -720,9 +760,8 @@ footer a:hover{color:#fff;text-decoration:underline}
       target = progress * (FRAME_COUNT - 1);
       current += (target - current) * 0.14;
       if (Math.abs(target - current) < 0.01) current = target;
-      var i = Math.round(current);
-      ensureBitmaps(i);
-      drawFrame(i);
+      ensureBitmaps(Math.round(current));
+      drawFrame(current);
       cv.style.transform = 'scale(' + (1 + 0.08 * progress).toFixed(4) + ')';
     }
   }
@@ -757,7 +796,7 @@ footer a:hover{color:#fff;text-decoration:underline}
     if (JUMP !== null){ scrollTo(0, +JUMP || 0); }
     progress = filmProgress(); current = target = progress * Math.max(0, FRAME_COUNT - 1);
     paintBeats(progress); headerState();
-    if (FRAME_COUNT) { drawFrame(Math.round(current), true); cv.style.transform = 'scale(' + (1 + 0.08 * progress).toFixed(4) + ')'; }
+    if (FRAME_COUNT) { drawFrame(current, true); cv.style.transform = 'scale(' + (1 + 0.08 * progress).toFixed(4) + ')'; }
   }
 
   function startFilm(){
@@ -769,7 +808,7 @@ footer a:hover{color:#fff;text-decoration:underline}
       return Promise.resolve();
     }
     sizeCanvas();
-    addEventListener('resize', function(){ sizeCanvas(); drawFrame(Math.round(current), true); });
+    addEventListener('resize', function(){ sizeCanvas(); drawFrame(current, true); });
     return fetch('film.json', {cache:'no-cache'}).then(function(r){ return r.json(); }).then(loadFrames).then(function(ok){
       if (!ok) throw 0;
       drawFrame(0, true);
