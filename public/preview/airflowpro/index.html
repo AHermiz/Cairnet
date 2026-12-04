@@ -743,31 +743,60 @@ footer a:hover{color:#fff;text-decoration:underline}
     if (phone) phoneEdges(f0.src);
     displayed = (f0.exact && (!f1 || f1.exact)) ? key : -1;
   }
+  /* Decoded frames live as ImageBitmaps so drawing never stalls on a JPEG decode.
+     Decodes run at most two at a time, nearest the playhead first, so a fast flick
+     never queues dozens at once. Phones keep every frame (63 small ones); desktops
+     keep a window around the playhead. */
+  var KEEP_ALL = phone, decodingN = 0;
+  function wanted(i){ return KEEP_ALL || Math.abs(i - bmpCenter) <= B_AHEAD; }
+  function pumpDecode(){
+    if (!window.createImageBitmap) return;
+    var c = Math.round(current);
+    while (decodingN < 2){
+      var pick = -1;
+      for (var d = 0; d < FRAME_COUNT && pick < 0; d++){
+        var cands = d ? [c - d, c + d] : [c];
+        for (var k = 0; k < cands.length; k++){
+          var i = cands[k], im = images[i];
+          if (i < 0 || i >= FRAME_COUNT || bitmaps.has(i) || decoding.has(i) || !wanted(i)) continue;
+          if (!im || !im.complete || !im.naturalWidth) continue;
+          pick = i; break;
+        }
+        if (!KEEP_ALL && d > B_AHEAD) break;
+      }
+      if (pick < 0) return;
+      decodingN++; decoding.add(pick);
+      (function(i){
+        createImageBitmap(images[i]).then(function(b){
+          decodingN--; decoding.delete(i);
+          if (!wanted(i)){ b.close(); } else {
+            bitmaps.set(i, b);
+            if (Math.abs(i - current) < 1.5) drawFrame(current, true);
+          }
+          pumpDecode();
+        }).catch(function(){ decodingN--; decoding.delete(i); pumpDecode(); });
+      })(pick);
+    }
+  }
   function ensureBitmaps(center){
-    if (!window.createImageBitmap || Math.abs(center - bmpCenter) < 3) return;
-    bmpCenter = center;
-    var lo = Math.max(0, center - B_AHEAD), hi = Math.min(FRAME_COUNT - 1, center + B_AHEAD);
-    for (var i = lo; i <= hi; i++) (function(i){
-      var im = images[i];
-      if (bitmaps.has(i) || decoding.has(i) || !im || !im.complete || !im.naturalWidth) return;
-      decoding.add(i);
-      createImageBitmap(im).then(function(b){
-        decoding.delete(i);
-        if (Math.abs(i - bmpCenter) > B_KEEP){ b.close(); return; }
-        bitmaps.set(i, b);
-        if (Math.abs(i - current) < 1.5) drawFrame(current, true);
-      }).catch(function(){ decoding.delete(i); });
-    })(i);
-    Array.from(bitmaps.keys()).forEach(function(k){
-      if (k < center - B_KEEP || k > center + B_KEEP){ bitmaps.get(k).close(); bitmaps.delete(k); }
-    });
+    if (Math.abs(center - bmpCenter) >= 3){
+      bmpCenter = center;
+      if (!KEEP_ALL) Array.from(bitmaps.keys()).forEach(function(k){
+        if (Math.abs(k - center) > B_KEEP){ bitmaps.get(k).close(); bitmaps.delete(k); }
+      });
+    }
+    pumpDecode();
   }
   function tick(){
     progress = filmProgress();
     paintBeats(progress);
     if (FRAME_COUNT){
       target = progress * (FRAME_COUNT - 1);
-      current += (target - current) * 0.14;
+      /* Phones scroll natively (no Lenis smoothing), so the film follows the finger
+         closely and catches up by time, not frame count, so a slow frame doesn't leave
+         it behind. Desktops already get Lenis smoothing, so a gentler follow there. */
+      var k = phone ? 1 - Math.pow(1 - 0.28, gsap.ticker.deltaRatio(60)) : 0.14;
+      current += (target - current) * k;
       if (Math.abs(target - current) < 0.01) current = target;
       ensureBitmaps(Math.round(current));
       drawFrame(current);
@@ -790,6 +819,7 @@ footer a:hover{color:#fff;text-decoration:underline}
             im.decoding = 'async';
             im.onload = im.onerror = function(){
               inflight--; loaded++;
+              if (decodingN < 2) pumpDecode();
               if (i === 0 && !firstDone){ firstDone = true; resolve(true); }
               pump();
             };
@@ -902,6 +932,8 @@ footer a:hover{color:#fff;text-decoration:underline}
     }
   });
 
+  /* dev hook for scroll tests: ?debug exposes the film's playhead */
+  if (Q.has('debug')) window.__film = function(){ return {current: current, target: target, exact: displayed !== -1, bitmaps: bitmaps.size}; };
   /* jank meter (console only) */
   if (Q.has('jank')){
     var last = performance.now(), d = [];
