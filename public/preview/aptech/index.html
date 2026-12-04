@@ -31,7 +31,8 @@
   --wrap:1180px; --head:68px;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--head)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 a{color:inherit}
@@ -47,7 +48,6 @@ p{margin:0}
 .head{position:fixed;inset:0 0 auto 0;height:var(--head);z-index:40;background:rgba(245,242,236,.94);backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line-2)}
 .head .wrap{height:100%;display:flex;align-items:center;gap:20px}
 .head .logo img{height:40px;width:auto}
-.head .tag{color:var(--muted);flex:1;padding-left:18px;border-left:1px solid var(--line);margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .head .tel{font-family:var(--display);font-weight:700;font-size:18px;text-decoration:none;white-space:nowrap}
 .head .tel small{display:block;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:4px;font:600 16px/1 var(--body);text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
@@ -60,20 +60,23 @@ p{margin:0}
 .btn svg{width:18px;height:18px;flex:none}
 
 /* ---------- film ---------- */
-.film{position:relative;height:850vh;background:var(--night)}
-.film.static{height:auto}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.film.static .stage{position:relative;height:auto;min-height:100svh}
-.stage canvas,.stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.stage .poster{z-index:0}
-.stage canvas{z-index:1}
+/* One video, played between stops. Each scroll step moves to the next stop; the film
+   plays there and holds while that stop's copy is on screen. */
+html{scroll-snap-type:y proximity}
+.film{position:relative;height:calc(var(--stops) * 100vh);height:calc(var(--stops) * 100svh);background:var(--night)}
+.snap{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night)}
+.media{position:absolute;inset:0}
+.media video,.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.media video{opacity:0}
+.media video.on{opacity:1}
 .scrim{position:absolute;inset:0;z-index:2;pointer-events:none;background:
-  linear-gradient(90deg,rgba(10,14,20,.72) 0%,rgba(10,14,20,.42) 38%,rgba(10,14,20,0) 62%),
-  linear-gradient(0deg,rgba(10,14,20,.55) 0%,rgba(10,14,20,0) 34%)}
-.grain{position:absolute;inset:-50%;z-index:3;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
-.fade{position:absolute;inset:auto 0 0 0;height:40%;z-index:4;pointer-events:none;background:linear-gradient(0deg,var(--paper) 0%,rgba(245,242,236,0) 100%);opacity:0}
+  linear-gradient(90deg,rgba(10,14,20,.74) 0%,rgba(10,14,20,.44) 38%,rgba(10,14,20,0) 64%),
+  linear-gradient(0deg,rgba(10,14,20,.6) 0%,rgba(10,14,20,0) 32%)}
+.grain{position:absolute;inset:-50%;z-index:3;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
 .beats{position:absolute;inset:0;z-index:5;pointer-events:none}
-.beat{position:absolute;left:0;right:0;bottom:12vh;opacity:0;will-change:opacity,transform}
+.beat{position:absolute;left:0;right:0;bottom:15vh;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1),visibility 0s linear .5s}
+.beat.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease .15s,transform .7s cubic-bezier(.2,.7,.2,1) .15s,visibility 0s}
 .beat .wrap{color:#fff}
 .beat .inner{max-width:620px;pointer-events:auto}
 .beat .mono{color:#F3D6BF;display:flex;align-items:center;gap:10px;margin-bottom:16px}
@@ -86,15 +89,35 @@ p{margin:0}
 .rating{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-size:15px;color:rgba(255,255,255,.92);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:2px}
 .rating b{font-family:var(--display);font-size:17px}
 .stars{color:#F2C46B;letter-spacing:2px}
-.beat-hero{bottom:auto;top:calc(var(--head) + 13vh)}
-.chapter{position:absolute;z-index:6;right:24px;bottom:28px;color:#fff;display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.chapter .bar{width:96px;height:2px;background:rgba(255,255,255,.25);position:relative;overflow:hidden}
-.chapter .bar i{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
-.film.static .chapter{display:none}
-.film.static .beat{opacity:1;position:relative;bottom:auto;top:auto;padding:calc(var(--head) + 13vh) 0 12vh}
-.film.static .beat:not(.beat-hero){display:none}
-.loader{position:absolute;left:24px;bottom:28px;z-index:6;width:120px;height:2px;background:rgba(255,255,255,.2);transition:opacity .4s}
-.loader i{display:block;height:100%;width:0;background:#fff}
+.beat-hero{bottom:auto;top:calc(var(--head) + 12vh)}
+/* stop names along the bottom: where you are, and a way to jump */
+.stops{position:absolute;z-index:6;left:0;right:0;bottom:26px;pointer-events:none}
+.stops .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.stops ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;pointer-events:auto}
+.stops button{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62);background:none;border:0;padding:10px 10px 12px;cursor:pointer;position:relative}
+.stops button::after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:2px;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
+.stops button:hover{color:#fff}
+.stops button[aria-current="step"]{color:#fff}
+.stops button[aria-current="step"]::after{transform:scaleX(1)}
+.skip-intro{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;color:#fff;font:600 14px/1 var(--body);text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:10px 16px;background:rgba(10,14,20,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.skip-intro:hover{background:rgba(10,14,20,.6)}
+.next-cue{position:absolute;z-index:6;left:50%;bottom:86px;transform:translateX(-50%);color:rgba(255,255,255,.75);font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;transition:opacity .4s}
+.next-cue i{width:1px;height:26px;background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,0));animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.film.last .next-cue{opacity:0}
+/* no film (reduced motion, slow connection): a still hero with the first stop's copy */
+.film.static{height:auto}
+.film.static .stage{position:relative;height:auto;min-height:100svh}
+.film.static .beat{display:none}
+.film.static .beat-hero{display:block;position:relative;top:auto;opacity:1;visibility:visible;transform:none;padding:calc(var(--head) + 12vh) 0 16vh}
+.film.static .stops ol,.film.static .next-cue{display:none}
+.film.static .snap{display:none}
+
+/* ---------- section tabs ---------- */
+.tabs{display:flex;gap:2px;align-items:center;flex:1;justify-content:center}
+.tabs a{font:600 14.5px/1 var(--body);color:var(--ink-2);text-decoration:none;padding:10px 12px;border-radius:4px;white-space:nowrap}
+.tabs a:hover{background:var(--paper-2);color:var(--ink)}
+.tabs a[aria-current="true"]{color:var(--copper);background:var(--paper-2)}
 
 /* ---------- sections ---------- */
 section{position:relative}
@@ -223,7 +246,7 @@ section{position:relative}
 .no-js .rv-up,.reduced .rv-up{opacity:1;transform:none}
 
 @media (max-width:1020px){
-  .head .tag{display:none}
+  .tabs a{padding:10px 8px;font-size:14px}
   .proof ul{grid-template-columns:1fr 1fr}
   .proof li:nth-child(3){border-left:0}
   .proof li:nth-child(n+3){border-top:1px solid var(--line)}
@@ -243,10 +266,36 @@ section{position:relative}
   .head .btn{display:none}
   .sec{padding:80px 0}
   .svc,.steps{grid-template-columns:1fr}
-  .beat{bottom:calc(84px + 6vh)}
-  .beat-hero{top:calc(var(--head) + 7vh);bottom:auto}
-  .scrim{background:linear-gradient(180deg,rgba(10,14,20,.7) 0%,rgba(10,14,20,.35) 55%,rgba(10,14,20,.7) 100%)}
-  .chapter{display:none}
+  /* header: logo + phone on row one, section tabs scroll sideways on row two */
+  .head{height:auto}
+  .head .wrap{display:grid;grid-template-columns:auto 1fr;grid-template-rows:60px 44px;align-items:center;column-gap:12px}
+  .head .logo{grid-row:1;grid-column:1}
+  .head .tel{grid-row:1;grid-column:2;justify-self:end}
+  .tabs{grid-row:2;grid-column:1/-1;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 12px;height:44px;border-top:1px solid var(--line-2);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{padding:9px 10px;font-size:14px}
+  :root{--head:105px}
+  /* film: show the whole 4:3 picture full width under the header, copy over its lower edge */
+  .media{top:var(--head);bottom:auto;height:calc(100vw * .75)}
+  .scrim{top:var(--head);background:linear-gradient(180deg,rgba(10,14,20,.25) 0%,rgba(10,14,20,0) 35%,rgba(10,14,20,.55) 68%,var(--night) 100%);height:calc(100vw * .75);bottom:auto}
+  .beat,.beat-hero{top:calc(var(--head) + 100vw * .75 - 28px);bottom:auto}
+  .beat .mono{margin-bottom:10px}
+  .beat h1{font-size:30px}
+  .beat h2{font-size:27px}
+  .beat p.lede{font-size:16px;margin-top:12px}
+  .beat-hero .lede{display:none}
+  .beat-hero .ctas{display:none}
+  .beat .ctas{margin-top:18px}
+  .rating{margin-top:16px}
+  .stops{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .stops ol{gap:6px}
+  .stops button{font-size:0;padding:12px 0;width:26px}
+  .stops button::after{left:0;right:0;bottom:10px;height:3px;background:rgba(255,255,255,.28);transform:none}
+  .stops button[aria-current="step"]::after{background:#fff}
+  .skip-intro{padding:9px 14px;font-size:13px}
+  .next-cue{display:none}
+  .film.static .beat-hero{padding:calc(100vw * .75 + 24px) 0 150px}
+  .film.static .beat-hero .lede{display:block}
   .form{padding:24px}
   .form .two{grid-template-columns:1fr}
   .door{padding:26px}
@@ -263,22 +312,27 @@ section{position:relative}
 <header class="head">
   <div class="wrap">
     <a class="logo" href="#top" aria-label="APTech Mechanical Care, back to top"><img src="assets/aptech-logo.png" alt="APTech Mechanical Care" width="485" height="158"></a>
-    <span class="tag mono">Condo &amp; home HVAC · North York</span>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#services">Services</a><a href="#maintenance">Maintenance</a><a href="#work">Our work</a><a href="#reviews">Reviews</a><a href="#hours">Area &amp; hours</a><a href="#quote">Quote</a>
+    </nav>
     <a class="tel" href="tel:+18007238305"><small>Call us, 7 days</small>1-800-723-8305</a>
     <a class="btn btn-copper" href="#quote">Get a quote</a>
   </div>
 </header>
 
 <main id="main">
-<section class="film" id="top" aria-label="Introduction">
+<section class="film" id="top" aria-label="Introduction" style="--stops:6">
+  <span class="snap" style="top:0" aria-hidden="true"></span><span class="snap" style="top:100svh" aria-hidden="true"></span><span class="snap" style="top:200svh" aria-hidden="true"></span><span class="snap" style="top:300svh" aria-hidden="true"></span><span class="snap" style="top:400svh" aria-hidden="true"></span><span class="snap" style="top:500svh" aria-hidden="true"></span>
   <div class="stage">
-    <img class="poster" src="poster.jpg" alt="A condo tower in North York at dusk, one suite lit warm." width="1280" height="720">
-    <canvas id="film" aria-hidden="true"></canvas>
+    <div class="media">
+      <picture><source media="(max-width:720px)" srcset="poster-m.jpg"><img src="poster.jpg" alt="A condo tower in North York at dusk, one suite lit warm." width="1600" height="900"></picture>
+      <video id="fwd" muted playsinline preload="auto" aria-hidden="true"></video>
+      <video id="rev" muted playsinline preload="none" aria-hidden="true"></video>
+    </div>
     <div class="scrim"></div>
     <div class="grain"></div>
-    <div class="fade" id="fade"></div>
-    <div class="beats">
-      <div class="beat beat-hero" data-in="-0.1" data-peak="0" data-out="0.13">
+    <div class="beats" aria-live="polite">
+      <div class="beat beat-hero on">
         <div class="wrap"><div class="inner">
           <p class="mono"><i></i>APTech Mechanical Care · North York</p>
           <h1>Condo heating and cooling for North York and the GTA.</h1>
@@ -290,28 +344,35 @@ section{position:relative}
           <a class="rating" href="https://maps.google.com/?cid=15615914812712079042" target="_blank" rel="noopener"><span class="stars" aria-hidden="true">★★★★★</span><b>4.8</b> from 175 Google reviews</a>
         </div></div>
       </div>
-      <div class="beat" data-in="0.26" data-peak="0.34" data-out="0.43">
+      <div class="beat">
         <div class="wrap"><div class="inner">
           <p class="mono"><i></i>One suite at a time</p>
-          <h2>Most of our work happens behind one closet door.</h2>
-          <p class="lede">That's where your fan coil lives: the unit that heats and cools a condo suite. When it fails, the whole suite feels it.</p>
+          <h2>Every condo suite has its own heating and cooling.</h2>
+          <p class="lede">A compact fan coil or heat pump, tucked inside the suite. When it fails, the whole suite feels it. Fixing them is most of what we do.</p>
         </div></div>
       </div>
-      <div class="beat" data-in="0.45" data-peak="0.52" data-out="0.60">
+      <div class="beat">
+        <div class="wrap"><div class="inner">
+          <p class="mono"><i></i>Behind the closet door</p>
+          <h2>Most of our work happens behind this door.</h2>
+          <p class="lede">That's where your fan coil lives. We open it up, test it, and tell you in plain words what's going on.</p>
+        </div></div>
+      </div>
+      <div class="beat">
         <div class="wrap"><div class="inner">
           <p class="mono"><i></i>Find the real fault</p>
-          <h2>We find what actually failed, and tell you.</h2>
-          <p class="lede">A seized motor, a stuck valve, a leak, mould on the coil. We test it, explain it in plain words, and fix only what needs fixing.</p>
+          <h2>We find what actually failed, and fix only that.</h2>
+          <p class="lede">A seized motor, a stuck valve, a leak, mould on the coil. We repair it with original manufacturer parts, so the unit lasts.</p>
         </div></div>
       </div>
-      <div class="beat" data-in="0.62" data-peak="0.69" data-out="0.77">
+      <div class="beat">
         <div class="wrap"><div class="inner">
-          <p class="mono"><i></i>Original parts, clean work</p>
-          <h2>Original parts. Covered floors. Nothing left behind.</h2>
-          <p class="lede">We repair with original manufacturer parts, so the unit lasts. And we protect your floors and furniture before we open anything.</p>
+          <p class="mono"><i></i>Clean work</p>
+          <h2>Covered floors. Nothing left behind.</h2>
+          <p class="lede">We protect your floors and furniture before we open anything, and we test everything before we leave.</p>
         </div></div>
       </div>
-      <div class="beat" data-in="0.84" data-peak="0.92" data-out="0.995">
+      <div class="beat">
         <div class="wrap"><div class="inner">
           <p class="mono"><i></i>Quiet again</p>
           <h2>Then the suite is just comfortable again.</h2>
@@ -322,12 +383,24 @@ section{position:relative}
         </div></div>
       </div>
     </div>
-    <div class="loader" id="loader" aria-hidden="true"><i></i></div>
-    <div class="chapter" aria-hidden="true"><span id="chap">The tower</span><span class="bar"><i id="chapbar"></i></span></div>
+    <p class="next-cue" aria-hidden="true">Scroll<i></i></p>
+    <nav class="stops" aria-label="Film stops">
+      <div class="wrap">
+        <ol>
+          <li><button type="button" aria-current="step">Tower</button></li>
+          <li><button type="button">Suite</button></li>
+          <li><button type="button">Closet</button></li>
+          <li><button type="button">Coil</button></li>
+          <li><button type="button">Vent</button></li>
+          <li><button type="button">Home</button></li>
+        </ol>
+        <a class="skip-intro" href="#start">Skip intro <span aria-hidden="true">↓</span></a>
+      </div>
+    </nav>
   </div>
 </section>
 
-<section class="proof" aria-label="Why people trust us">
+<section class="proof" id="start" aria-label="Why people trust us">
   <div class="wrap">
     <ul>
       <li><a href="https://maps.google.com/?cid=15615914812712079042" target="_blank" rel="noopener"><b>4.8 ★</b><span>from 175 Google reviews</span><em class="go">Read them on Google →</em></a></li>
@@ -535,7 +608,6 @@ section{position:relative}
 
 <script src="vendor/gsap.min.js" defer></script>
 <script src="vendor/ScrollTrigger.min.js" defer></script>
-<script src="vendor/lenis.min.js" defer></script>
 <script>
 (function(){
   var Q = new URLSearchParams(location.search);
@@ -543,192 +615,144 @@ section{position:relative}
   if (JUMP !== null) history.scrollRestoration = 'manual';
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var conn = navigator.connection || {};
-  var slow = conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '');
-  var mobile = matchMedia('(max-width: 768px)').matches;
+  var slow = !!conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || '');
+  var phone = matchMedia('(max-width: 720px)').matches;
   if (reduced) document.body.classList.add('reduced');
 
   // today's hours
-  var d = new Date().getDay();
-  var row = document.querySelector('.hours tr[data-d="'+d+'"]'); if (row) row.classList.add('today');
-
+  var row = document.querySelector('.hours tr[data-d="'+new Date().getDay()+'"]'); if (row) row.classList.add('today');
   // form (preview only)
   var f = document.getElementById('q-form');
   f.addEventListener('submit', function(e){ e.preventDefault(); f.querySelector('.form-msg').classList.add('on'); });
 
+  // ---------- film: one video, played between stops ----------
   var film = document.querySelector('.film');
-  var canvas = document.getElementById('film');
-  var ctx = canvas.getContext('2d');
-  var beats = Array.prototype.map.call(document.querySelectorAll('.beat'), function(el){
-    return { el:el, in:+el.dataset.in, peak:+el.dataset.peak, out:+el.dataset.out };
+  var STOPS = [0, 4.8, 9.6, 14.4, 19.2, 24.0];          // seconds where each clip ends
+  var DUR = 24.04;
+  var N = STOPS.length;
+  var beats = document.querySelectorAll('.beat');
+  var stopBtns = document.querySelectorAll('.stops button');
+  var fwd = document.getElementById('fwd'), rev = document.getElementById('rev');
+  var useVideo = !(reduced || slow) && fwd && fwd.canPlayType('video/mp4');
+  var shown = -1, target = 0, mode = 'idle', revReady = false;
+
+  function vh(){ return film.querySelector('.stage').offsetHeight; }
+  function filmTop(){ return film.getBoundingClientRect().top + scrollY; }
+  function stopAt(){
+    var off = scrollY - filmTop();
+    return Math.max(0, Math.min(N-1, Math.round(off / vh())));
+  }
+  function showCopy(i){
+    beats.forEach(function(b, k){ b.classList.toggle('on', k === i); });
+    stopBtns.forEach(function(b, k){ if (k === i) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
+    film.classList.toggle('last', i === N-1);
+  }
+
+  if (useVideo){
+    var base = phone ? 'video/film-m' : 'video/film-d';
+    fwd.src = base + '.mp4';
+    fwd.load();
+    fwd.addEventListener('loadeddata', function(){ fwd.classList.add('on'); }, { once:true });
+    // the reverse copy only matters once someone scrolls back up: fetch it after the forward one
+    fwd.addEventListener('canplaythrough', function(){
+      if (rev.src) return;
+      rev.src = base + '-rev.mp4'; rev.load();
+      rev.addEventListener('canplay', function(){ revReady = true; }, { once:true });
+    }, { once:true });
+  }
+
+  function rateFor(dist){ return Math.max(1.25, Math.min(4, dist / 2.4)); }   // ~2-4 s per step
+
+  function goTo(i){
+    target = i;
+    if (!useVideo) return;
+    var t = STOPS[i], now = mode === 'rev' ? DUR - rev.currentTime : fwd.currentTime;
+    if (Math.abs(t - now) < 0.03){ stopPlaying(); return; }
+    if (t > now){
+      if (mode === 'rev'){ rev.pause(); fwd.currentTime = now; swap(fwd); }
+      mode = 'fwd';
+      fwd.playbackRate = rateFor(t - now);
+      fwd.play().catch(function(){});
+    } else if (revReady){
+      if (mode !== 'rev'){ fwd.pause(); rev.currentTime = DUR - now; swap(rev); }
+      mode = 'rev';
+      rev.playbackRate = rateFor(now - t);
+      rev.play().catch(function(){});
+    } else {
+      fwd.pause(); fwd.currentTime = t; mode = 'idle';        // reverse copy not loaded yet: cut straight there
+    }
+  }
+  function swap(v){
+    // show v only once it has the right frame, so the hand-over never flashes
+    var other = v === fwd ? rev : fwd;
+    var go = function(){ v.classList.add('on'); other.classList.remove('on'); };
+    if (v.seeking) v.addEventListener('seeked', go, { once:true }); else go();
+  }
+  function stopPlaying(){
+    if (mode === 'fwd'){ fwd.pause(); fwd.currentTime = STOPS[target]; }
+    if (mode === 'rev'){
+      rev.pause(); rev.currentTime = DUR - STOPS[target];
+      fwd.currentTime = STOPS[target]; swap(fwd);
+    }
+    mode = 'idle';
+  }
+  function watch(){
+    if (mode === 'fwd' && fwd.currentTime >= STOPS[target] - 0.02) stopPlaying();
+    else if (mode === 'rev' && DUR - rev.currentTime <= STOPS[target] + 0.02) stopPlaying();
+    requestAnimationFrame(watch);
+  }
+
+  function onScroll(){
+    var i = stopAt();
+    if (i !== shown){ shown = i; showCopy(i); goTo(i); }
+  }
+
+  stopBtns.forEach(function(b, k){
+    b.addEventListener('click', function(){ scrollTo({ top: filmTop() + k * vh(), behavior: reduced ? 'auto' : 'smooth' }); });
   });
-  var chapNames = [[0,'The tower'],[0.2,'The suite'],[0.4,'The closet'],[0.6,'The coil'],[0.8,'Home again']];
-  var chapEl = document.getElementById('chap'), chapBar = document.getElementById('chapbar');
-  var fade = document.getElementById('fade');
-  var loaderEl = document.getElementById('loader'), loaderBar = loaderEl.firstElementChild;
 
-  function beatAlpha(b,p){
-    if (p < b.in || p > b.out) return 0;
-    if (p < b.peak) return (p-b.in)/Math.max(1e-4,b.peak-b.in);
-    if (b.out > 1.5) return 1;
-    return 1-(p-b.peak)/Math.max(1e-4,b.out-b.peak);
+  // section tabs: highlight the section on screen
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs a'));
+  var secs = tabs.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function markTab(){
+    var y = innerHeight * 0.35, cur = -1;
+    secs.forEach(function(s, k){ if (s && s.getBoundingClientRect().top <= y) cur = k; });
+    tabs.forEach(function(a, k){ if (k === cur) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
   }
 
-  var useFilm = !(reduced || slow);
-  var FRAME_COUNT = 0, images = [], bitmaps = new Map(), decoding = new Set(), bmpCenter = -999, displayed = -1;
-  var current = 0, target = 0, prog = 0;
-
-  function filmProgress(){
-    var r = film.getBoundingClientRect();
-    return Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
+  if (!useVideo){
+    film.classList.add('static');
+    showCopy(0);
+  } else {
+    requestAnimationFrame(watch);
   }
-  function size(){
-    var dpr = Math.min(devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(innerWidth*dpr); canvas.height = Math.round(innerHeight*dpr);
-    displayed = -1;
-  }
-  function nearest(i){
-    for (var k=0;k<FRAME_COUNT;k++){
-      if (bitmaps.has(i-k)) return i-k;
-      if (bitmaps.has(i+k)) return i+k;
-    }
-    return -1;
-  }
-  function drawFrame(i, force){
-    if (!force && i === displayed) return;
-    var src = bitmaps.get(i), shown = i;
-    if (!src){ shown = nearest(i); if (shown < 0) return; src = bitmaps.get(shown); }
-    var cw = canvas.width, ch = canvas.height, iw = src.width, ih = src.height;
-    var s = Math.max(cw/iw, ch/ih), w = iw*s, h = ih*s;
-    ctx.drawImage(src, (cw-w)/2, (ch-h)/2, w, h);
-    displayed = shown === i ? i : -1;
-  }
-  function ensureBitmaps(center){
-    if (!window.createImageBitmap || Math.abs(center-bmpCenter) < 3) return;
-    bmpCenter = center;
-    var lo = Math.max(0,center-12), hi = Math.min(FRAME_COUNT-1,center+24);
-    for (var i=lo;i<=hi;i++){
-      (function(i){
-        if (bitmaps.has(i) || decoding.has(i) || !images[i]) return;
-        decoding.add(i);
-        createImageBitmap(images[i]).then(function(b){
-          decoding.delete(i);
-          if (Math.abs(i-bmpCenter) > 32){ b.close(); return; }
-          bitmaps.set(i,b); if (i === Math.round(current)) drawFrame(i,true);
-        }).catch(function(){ decoding.delete(i); });
-      })(i);
-    }
-    bitmaps.forEach(function(b,k){ if (k < center-32 || k > center+32){ b.close(); bitmaps.delete(k); } });
-  }
-
-  function overlays(p){
-    beats.forEach(function(b){
-      var a = beatAlpha(b,p);
-      b.el.style.opacity = a;
-      b.el.style.transform = 'translateY(' + ((1-a)*18).toFixed(1) + 'px)';
-      b.el.style.visibility = a > 0.01 ? 'visible' : 'hidden';
-    });
-    var name = chapNames[0][1]; chapNames.forEach(function(c){ if (p >= c[0]) name = c[1]; });
-    if (chapEl.textContent !== name) chapEl.textContent = name;
-    chapBar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
-    fade.style.opacity = Math.max(0, (p-0.95)/0.05).toFixed(3);
-  }
-
-  function tick(){
-    prog = filmProgress();
-    if (FRAME_COUNT){
-      target = prog*(FRAME_COUNT-1);
-      current += (target-current)*0.14;
-      if (Math.abs(target-current) < 0.01) current = target;
-      var i = Math.round(current);
-      ensureBitmaps(i); drawFrame(i);
-    }
-    overlays(prog);
-    requestAnimationFrame(tick);
-  }
+  addEventListener('scroll', function(){ if (useVideo) onScroll(); markTab(); }, { passive:true });
 
   function ready(){
     if (JUMP !== null){
       scrollTo(0, +JUMP || 0);
-      prog = filmProgress();
-      overlays(prog);
       document.querySelectorAll('.rv-up').forEach(function(el){ el.style.opacity = 1; el.style.transform = 'none'; });
-      if (FRAME_COUNT){
-        current = target = prog*(FRAME_COUNT-1);
-        var want = Math.round(current); bmpCenter = -999; ensureBitmaps(want);
-        var t0 = performance.now();
-        (function wait(){
-          if (bitmaps.has(want) || performance.now()-t0 > 8000){ drawFrame(want, true); window.__ready = true; }
-          else setTimeout(wait, 50);
-        })();
+      markTab();
+      if (useVideo){
+        shown = stopAt(); showCopy(shown); target = shown;
+        var settle = function(){ fwd.currentTime = STOPS[shown]; fwd.addEventListener('seeked', function(){ fwd.classList.add('on'); setTimeout(function(){ window.__ready = true; }, 300); }, { once:true }); };
+        if (fwd.readyState >= 2) settle(); else fwd.addEventListener('loadeddata', settle, { once:true });
         return;
       }
     }
+    if (useVideo) onScroll();
     window.__ready = true;
   }
 
-  function loadFrames(cb){
-    var dir = mobile ? 'frames-mobile/' : 'frames/';
-    fetch('film.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(meta){
-      if (!meta){ cb(false); return; }
-      FRAME_COUNT = mobile ? meta.mobile : meta.desktop;
-      if (!FRAME_COUNT){ cb(false); return; }
-      var next = 0, done = 0, inflight = 0, MAX = 10;
-      images = new Array(FRAME_COUNT);
-      function pump(){
-        while (inflight < MAX && next < FRAME_COUNT){
-          (function(i){
-            inflight++;
-            fetch(dir + 'f_' + String(i+1).padStart(4,'0') + '.jpg').then(function(r){ return r.ok ? r.blob() : null; })
-              .catch(function(){ return null; }).then(function(blob){
-                images[i] = blob; inflight--; done++;
-                loaderBar.style.width = (done/FRAME_COUNT*100).toFixed(1)+'%';
-                if (i < 24){ bmpCenter = -999; ensureBitmaps(0); }
-                if (done === FRAME_COUNT){ loaderEl.style.opacity = 0; cb(true); } else pump();
-              });
-          })(next++);
-        }
-      }
-      pump();
-    }).catch(function(){ cb(false); });
-  }
-
-  function staticHero(){
-    film.classList.add('static');
-    canvas.style.display = 'none'; loaderEl.style.display = 'none';
-  }
-
   function initMotion(){
-    if (reduced || !window.gsap) return;
+    if (reduced || !window.gsap || JUMP !== null) return;
     gsap.registerPlugin(ScrollTrigger);
-    if (JUMP === null && window.Lenis){
-      var lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add(function(t){ lenis.raf(t*1000); }); gsap.ticker.lagSmoothing(0);
-      document.querySelectorAll('a[href^="#"]').forEach(function(a){
-        a.addEventListener('click', function(e){ var t = document.querySelector(a.getAttribute('href')); if (t){ e.preventDefault(); lenis.scrollTo(t, { offset: -parseInt(getComputedStyle(document.documentElement).getPropertyValue('--head')) }); } });
-      });
-    }
-    if (JUMP !== null) return;
     gsap.utils.toArray('.rv-up').forEach(function(el){
       gsap.to(el, { opacity:1, y:0, duration:.9, ease:'power3.out', scrollTrigger:{ trigger:el, start:'top 88%', once:true } });
     });
   }
-
-  addEventListener('resize', size);
-  size();
-  if (useFilm){
-    loadFrames(function(ok){
-      if (!ok){ staticHero(); }
-      requestAnimationFrame(tick);
-      ready();
-    });
-  } else {
-    staticHero();
-    overlays(0);
-    ready();
-  }
-  addEventListener('DOMContentLoaded', function(){}, false);
-  if (document.readyState === 'complete') initMotion(); else addEventListener('load', initMotion);
+  if (document.readyState === 'complete'){ initMotion(); ready(); }
+  else addEventListener('load', function(){ initMotion(); ready(); });
 })();
 </script>
 </body>
