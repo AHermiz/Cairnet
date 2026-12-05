@@ -98,9 +98,10 @@ h1,h2,h3{margin:0;font-family:var(--display);font-stretch:78%;font-weight:800;li
 .beat-2 .beat-in{max-width:560px}
 .beat-2 h2{font-size:clamp(40px,5.2vw,72px);margin:14px 0 16px}
 .beat-2 p{font-size:19px;color:#DCE6EE;max-width:28em}
-.scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);color:rgba(241,245,248,.75);font-size:13px;letter-spacing:.12em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px}
-.scroll-hint i{display:block;width:1px;height:34px;background:linear-gradient(var(--frost),transparent);animation:drip 1.8s ease-in-out infinite}
-@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.scroll-hint{position:absolute;left:50%;bottom:calc(24px + var(--pv-h,0px));transform:translateX(-50%);color:rgba(241,245,248,.75);font-size:13px;letter-spacing:.12em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px}
+/* the tail under "Scroll" is a progress bar: it fills as the film plays through */
+.scroll-hint i{position:relative;display:block;width:2px;height:40px;border-radius:2px;background:rgba(241,245,248,.24);overflow:hidden}
+.scroll-hint i::after{content:"";position:absolute;inset:0;background:var(--frost);transform-origin:top;transform:scaleY(var(--p,0));transition:transform .18s linear}
 .film.static .scroll-hint{display:none}
 @media (max-width:768px){
   .film{height:190vh}
@@ -111,7 +112,8 @@ h1,h2,h3{margin:0;font-family:var(--display);font-stretch:78%;font-weight:800;li
   .cta-row .btn{flex:1 1 0;padding:0 14px}
   .stage .poster{inset:auto;top:11%;left:-18.6%;width:130%;height:auto;object-fit:fill} /* same wide view as the phone film */
   .beat-1 .cta-row{display:none} /* the sticky call bar carries the same two buttons on phones */
-  .scroll-hint{display:none}
+  .scroll-hint{left:auto;right:18px;transform:none;bottom:auto;top:118px;font-size:11px;gap:6px} /* top right, under the header: clear of the copy on every phone height */
+  .scroll-hint i{height:28px}
 }
 
 /* proof strip */
@@ -287,7 +289,7 @@ footer a:hover{color:#fff;text-decoration:underline}
 /* reveals */
 .rv-up{opacity:0;transform:translateY(26px)}
 .no-js .rv-up,.reduced .rv-up{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.rv-up{opacity:1;transform:none}.moment .when i,.scroll-hint i{animation:none}}
+@media (prefers-reduced-motion:reduce){.rv-up{opacity:1;transform:none}.moment .when i{animation:none}.scroll-hint i::after{transition:none}}
 
 /* section tabs: jump straight to what you came for (inline when there's room, a swipeable row below) */
 html{scroll-padding-top:130px}
@@ -675,6 +677,7 @@ html{scroll-padding-top:130px}
   var stage = document.getElementById('stage');
   function stageW(){ return stage.clientWidth || innerWidth; }
   function stageH(){ return stage.clientHeight || innerHeight; }
+  var hint = document.querySelector('.scroll-hint');
 
   function beatAlpha(b, p){
     if (p < b.in || p > b.out) return 0;
@@ -806,6 +809,7 @@ html{scroll-padding-top:130px}
   function tick(){
     progress = filmProgress();
     paintBeats(progress);
+    hint.style.setProperty('--p', progress.toFixed(4));
     if (FRAME_COUNT){
       target = progress * (FRAME_COUNT - 1);
       /* Phones scroll natively (no Lenis smoothing), so the film follows the finger
@@ -849,7 +853,7 @@ html{scroll-padding-top:130px}
   }
   function settle(){
     if (JUMP !== null){ scrollTo(0, +JUMP || 0); }
-    progress = filmProgress(); current = target = progress * Math.max(0, FRAME_COUNT - 1);
+    progress = filmProgress(); current = target = progress * Math.max(0, FRAME_COUNT - 1); hint.style.setProperty('--p', progress.toFixed(4));
     paintBeats(progress); headerState();
     if (FRAME_COUNT) { drawFrame(current, true); cv.style.transform = 'scale(' + (1 + 0.08 * progress).toFixed(4) + ')'; }
   }

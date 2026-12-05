@@ -67,7 +67,7 @@ p{margin:0}
    plays there and holds while that stop's copy is on screen. */
 html{scroll-snap-type:y proximity}
 .film{position:relative;height:calc(var(--stops) * 100vh);height:calc(var(--stops) * 100svh);background:var(--night)}
-.snap{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start}
+.snap{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;scroll-margin-top:calc(-1 * var(--head))} /* cancel the header offset so each stop lands exactly */
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night)}
 .media{position:absolute;inset:0}
 .media video,.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -106,9 +106,9 @@ html{scroll-snap-type:y proximity}
 .skip-intro{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;color:#fff;font:600 14px/1 var(--body);text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:10px 16px;background:rgba(10,14,20,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .skip-intro:hover{background:rgba(10,14,20,.6)}
 .next-cue{position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--pv-h,0px));color:rgba(255,255,255,.75);font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;transition:opacity .4s}
-.next-cue i{width:1px;height:26px;background:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,0));animation:cue 1.8s ease-in-out infinite}
-@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.film.last .next-cue{opacity:0}
+/* the tail under "Scroll" is a progress bar: it fills as the film moves from the first stop to the last */
+.next-cue i{position:relative;display:block;width:2px;height:40px;border-radius:2px;background:rgba(255,255,255,.24);overflow:hidden}
+.next-cue i::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:top;transform:scaleY(var(--p,0));transition:transform .18s linear}
 /* no film (reduced motion, slow connection): a still hero with the first stop's copy */
 .film.static{height:auto}
 .film.static .stage{position:relative;height:auto;min-height:100svh}
@@ -300,7 +300,7 @@ section{position:relative}
   .stops button[aria-current="step"]::after{background:#fff}
   .skip-intro{padding:9px 14px;font-size:13px}
   .next-cue{left:auto;right:18px;transform:none;bottom:auto;top:calc(var(--head) + 100vw * .75 - 70px);gap:6px}
-  .next-cue i{height:20px}
+  .next-cue i{height:28px}
   .film.static .beat-hero{padding:calc(100vw * .75 + 24px) 0 150px}
   .film.static .beat-hero .lede{display:block}
   .form{padding:24px}
@@ -715,7 +715,13 @@ section{position:relative}
     requestAnimationFrame(watch);
   }
 
+  var cue = document.querySelector('.next-cue');
+  function cueProgress(){
+    var p = (scrollY - filmTop()) / (vh() * (N - 1));
+    cue.style.setProperty('--p', Math.max(0, Math.min(1, p)).toFixed(4));
+  }
   function onScroll(){
+    cueProgress();
     var i = stopAt();
     if (i !== shown){ shown = i; showCopy(i); goTo(i); }
   }
@@ -747,7 +753,7 @@ section{position:relative}
       document.querySelectorAll('.rv-up').forEach(function(el){ el.style.opacity = 1; el.style.transform = 'none'; });
       markTab();
       if (useVideo){
-        shown = stopAt(); showCopy(shown); target = shown;
+        shown = stopAt(); showCopy(shown); target = shown; cueProgress();
         var settle = function(){ fwd.currentTime = STOPS[shown]; fwd.addEventListener('seeked', function(){ fwd.classList.add('on'); setTimeout(function(){ window.__ready = true; }, 300); }, { once:true }); };
         if (fwd.readyState >= 2) settle(); else fwd.addEventListener('loadeddata', settle, { once:true });
         return;
