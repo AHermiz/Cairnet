@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What your missed calls cost you | Cairnet</title>
+<meta name="robots" content="noindex">
+<style>
+/* Tokens from projects/Cairnet/brand/tokens.json */
+@font-face{font-family:Poppins;font-weight:400;src:url(fonts/Poppins-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Poppins;font-weight:600;src:url(fonts/Poppins-SemiBold.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Poppins;font-weight:800;font-style:italic;src:url(fonts/Poppins-ExtraBoldItalic.ttf) format("truetype");font-display:swap}
+:root{
+  --charcoal:#1C1C1E; --slate:#4A4E58; --linen:#F4ECDC; --card:#F5F3EF;
+  --line:#D6D1C9; --signal:#D7263D; --go:#2E7D4F;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--linen);color:var(--charcoal);font:400 17px/1.55 Poppins,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:28px 20px 56px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.brand svg{width:34px;height:34px;flex:none}
+.brand span{font-weight:600;letter-spacing:.02em;font-size:15px}
+h1{font-weight:400;font-size:clamp(32px,9vw,42px);line-height:1.12;margin:0 0 14px;letter-spacing:-.01em}
+h1 em{font-weight:800;font-style:italic}
+.lede{color:var(--slate);margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px;margin-bottom:18px}
+.step{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin:0 0 4px}
+h2{font-weight:600;font-size:22px;line-height:1.25;margin:0 0 16px}
+label{display:block;font-weight:600;font-size:16px;margin:0 0 2px}
+.hint{display:block;color:var(--slate);font-size:14px;line-height:1.45;margin:0 0 8px}
+.field{margin-bottom:18px}
+.inwrap{position:relative}
+.inwrap b{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--slate);pointer-events:none}
+.inwrap b.r{left:auto;right:16px}
+input{width:100%;font:600 20px Poppins,system-ui,sans-serif;color:var(--charcoal);background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 16px;min-height:52px;appearance:none;-webkit-appearance:none}
+input.pre{padding-left:36px}
+input.suf{padding-right:40px}
+input::placeholder{color:#9a958d;font-weight:400}
+input:focus{outline:none;border-color:var(--charcoal)}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.out>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.out small{display:block;color:var(--slate);font-size:13px}
+.out strong{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.out .year{grid-column:1/-1;background:var(--charcoal);border-color:var(--charcoal);color:var(--card);padding:16px}
+.out .year small{color:#C9C6C0}
+.out .year strong{font-size:clamp(38px,12vw,52px);line-height:1.1;display:block;color:var(--card)}
+.out .year .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--signal);margin-right:8px}
+.note{font-size:14px;color:var(--slate);margin:12px 0 0}
+.result[hidden]{display:none}
+details{border:1px dashed #B9B4AC;border-radius:12px;padding:12px 14px;margin:2px 0 4px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:28px;display:flex;align-items:center}
+details p{font-size:15px;margin:10px 0}
+.ex{background:var(--linen);border-radius:10px;padding:10px 12px;font-size:15px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 8px}
+.mini label{font-size:14px}
+.mini input{font-size:18px;min-height:48px;padding:10px 14px}
+.calc{font-size:15px;color:var(--slate);min-height:24px}
+.calc b{color:var(--charcoal)}
+button.use{font:600 15px Poppins,system-ui,sans-serif;background:var(--charcoal);color:var(--card);border:0;border-radius:10px;padding:10px 16px;min-height:44px;margin-top:6px;cursor:pointer}
+button.use[hidden]{display:none}
+.next{border-top:1px solid var(--line);padding-top:24px;margin-top:30px}
+.next h2{margin-bottom:8px}
+.next p{color:var(--slate);margin:0 0 16px}
+.btns{display:flex;flex-direction:column;gap:10px}
+.btns a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;font-weight:600;text-decoration:none;font-size:16px}
+.btns .p{background:var(--charcoal);color:var(--card)}
+.btns .s{border:2px solid var(--charcoal);color:var(--charcoal)}
+.fine{font-size:13px;color:var(--slate);margin-top:26px}
+:focus-visible{outline:3px solid var(--charcoal);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand" aria-label="Cairnet">
+    <!-- Mark B, from tokens.json mark.rects and color.tiers.light (Linen is a light ground). -->
+    <svg viewBox="26 40 140 136" aria-hidden="true"><rect x="38" y="142" width="118" height="26" rx="9" fill="#8B8680"/><rect x="56" y="110" width="96" height="25" rx="9" fill="#4A4E58"/><rect x="46" y="79" width="76" height="24" rx="9" fill="#1C1C1E"/><rect x="70" y="50" width="50" height="22" rx="9" fill="#D7263D"/></svg>
+    <span>CAIRNET</span>
+  </div>
+
+  <h1>What your missed calls <em>cost you.</em></h1>
+  <p class="lede">Type in your own numbers. It takes a minute, and everything stays on your phone.</p>
+
+  <section class="card" aria-labelledby="h-bill">
+    <p class="step">Part 1</p>
+    <h2 id="h-bill">Your silent bill</h2>
+    <div class="field">
+      <label for="job">Your average job price</label>
+      <span class="hint">What you usually charge for one job, before tax. If it varies a lot, use a typical one.</span>
+      <div class="inwrap"><b>$</b><input id="job" class="pre" type="text" inputmode="decimal" autocomplete="off" placeholder="340"></div>
+    </div>
+    <div class="field">
+      <label for="calls">Missed calls in a typical week</label>
+      <span class="hint">Calls that rang out or went to voicemail. Your phone's call log will show them.</span>
+      <input id="calls" type="text" inputmode="decimal" autocomplete="off" placeholder="4">
+    </div>
+    <div id="bill" class="result" hidden aria-live="polite">
+      <div class="out">
+        <div><small>every week</small><strong id="b-w"></strong></div>
+        <div><small>every month</small><strong id="b-m"></strong></div>
+        <div class="year"><small>every year</small><strong id="b-y"></strong></div>
+      </div>
+      <p class="note">This counts every missed call as a lost job, so it's the high end. Not everyone who calls would have booked. Part 2 shows a more realistic number.</p>
+    </div>
+  </section>
+
+  <section class="card" id="part2" aria-labelledby="h-lost">
+    <p class="step">Part 2</p>
+    <h2 id="h-lost">Earnings actually lost</h2>
+    <div class="field">
+      <label for="rate">Your close rate</label>
+      <span class="hint">Out of every 100 quotes you give, how many become jobs? Not every caller would have booked, so this brings the number down to what you'd really have earned.</span>
+      <div class="inwrap"><input id="rate" class="suf" type="text" inputmode="decimal" autocomplete="off" placeholder="25"><b class="r">%</b></div>
+    </div>
+
+    <details id="finder">
+      <summary>Not sure of your close rate?</summary>
+      <p>Count last month's quotes and how many of them became jobs. Then divide the jobs by the quotes.</p>
+      <p class="ex"><b>Example:</b> you gave 20 quotes last month and 5 became jobs. 5 divided by 20 is 0.25, so your close rate is 25%.</p>
+      <div class="mini">
+        <div><label for="q">Quotes last month</label><input id="q" type="text" inputmode="numeric" autocomplete="off" placeholder="20"></div>
+        <div><label for="j">Became jobs</label><input id="j" type="text" inputmode="numeric" autocomplete="off" placeholder="5"></div>
+      </div>
+      <div class="calc" id="calc" aria-live="polite"></div>
+      <button class="use" id="use" type="button" hidden>Use this close rate</button>
+    </details>
+
+    <div id="lost" class="result" hidden aria-live="polite" style="margin-top:16px">
+      <div class="out">
+        <div><small>every week</small><strong id="l-w"></strong></div>
+        <div><small>every month</small><strong id="l-m"></strong></div>
+        <div class="year"><small><span class="dot"></span>every year</small><strong id="l-y"></strong></div>
+      </div>
+      <p class="note" id="l-note"></p>
+    </div>
+    <p class="note" id="need" style="margin-top:4px">Fill in Part 1 and your close rate to see this.</p>
+  </section>
+
+  <section class="next">
+    <h2>Want those calls answered?</h2>
+    <p>Call the number below to hear Cairnet's Front Desk pick up, the way it would for your customers. Or book a free call and we'll talk it through.</p>
+    <div class="btns">
+      <a class="p" href="tel:+13653632383">Call (365) 363-2383</a>
+      <a class="s" href="https://cairnetint.com/book/#questions-call">Book a free call</a>
+    </div>
+  </section>
+
+  <p class="fine">These are estimates built only from the numbers you typed. Real results depend on your business. Nothing you enter leaves your phone: this page has no form, no account and no tracking.</p>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  // Reads a typed number: allows $, commas, spaces, %. Returns null when not a positive-ish number.
+  function num(s){
+    var v=parseFloat(String(s).replace(/[^0-9.]/g,''));
+    return isFinite(v)?v:null;
+  }
+  // The math, kept in one place so it can be checked.
+  // job x calls x rate, per week; month = week x 52/12; year = week x 52.
+  function bill(job,calls,rate){
+    var w=job*calls*rate;
+    return {week:w,month:w*52/12,year:w*52};
+  }
+  window.silentBill=bill;
+  function money(n){return '$'+Math.round(n).toLocaleString('en-US')}
+  function show(prefix,r){
+    $(prefix+'-w').textContent=money(r.week);
+    $(prefix+'-m').textContent=money(r.month);
+    $(prefix+'-y').textContent=money(r.year);
+  }
+  function update(){
+    var job=num($('job').value), calls=num($('calls').value), rate=num($('rate').value);
+    var ok1=job!==null&&calls!==null&&job>0&&calls>0;
+    $('bill').hidden=!ok1;
+    if(ok1){show('b',bill(job,calls,1))}
+    var okRate=rate!==null&&rate>0;
+    if(rate!==null&&rate>100){rate=100}
+    var ok2=ok1&&okRate;
+    $('lost').hidden=!ok2;
+    $('need').hidden=ok2;
+    if(ok2){
+      show('l',bill(job,calls,rate/100));
+      $('l-note').textContent='At a close rate of '+(Math.round(rate*10)/10)+'%, that is the part of your silent bill you would have actually earned. It goes to whoever picks up instead.';
+    }
+  }
+  function finder(){
+    var q=num($('q').value), j=num($('j').value);
+    var ok=q!==null&&j!==null&&q>0&&j>=0&&j<=q;
+    $('use').hidden=!ok;
+    if(ok){
+      var pct=Math.round(j/q*1000)/10;
+      $('calc').innerHTML=j+' divided by '+q+' is '+(Math.round(j/q*1000)/1000)+', so your close rate is <b>'+pct+'%</b>.';
+      $('use').dataset.pct=pct;
+    }else{
+      $('calc').textContent=(q!==null&&j!==null&&j>q)?'Jobs can’t be more than quotes. Check the two numbers.':'';
+    }
+  }
+  ['job','calls','rate'].forEach(function(id){$(id).addEventListener('input',update)});
+  ['q','j'].forEach(function(id){$(id).addEventListener('input',finder)});
+  $('use').addEventListener('click',function(){
+    $('rate').value=this.dataset.pct;
+    update();
+    $('rate').scrollIntoView({block:'center',behavior:'smooth'});
+  });
+})();
+</script>
+</body>
+</html>
