@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=450">
+<meta name="robots" content="noindex">
+<meta name="description" content="Step by step, with pictures that show you where to tap.">
+<meta property="og:title" content="Your Google profile, set up in 20 minutes">
+<meta property="og:description" content="Step by step, with pictures that show you where to tap.">
+<title>Your Google profile, set up in 20 minutes · Cairnet</title>
+<style>
+  @font-face { font-family: P; font-weight: 400; src: url("assets/fonts/Poppins-400-normal.woff2"); }
+  @font-face { font-family: P; font-weight: 500; src: url("assets/fonts/Poppins-500-normal.woff2"); }
+  @font-face { font-family: P; font-weight: 600; src: url("assets/fonts/Poppins-600-normal.woff2"); }
+  @font-face { font-family: P; font-weight: 700; src: url("assets/fonts/Poppins-700-normal.woff2"); }
+  @font-face { font-family: C; src: url("assets/fonts/Caveat.ttf"); }
+  @font-face { font-family: S; font-style: italic; src: url("assets/fonts/InstrumentSerif-400-italic.woff2"); }
+
+  :root { --char:#1C1C1E; --slate:#4A4E58; --stone:#8B8680; --linen:#F4ECDC; --sand:#D9C3A0; --off:#F5F3EF;
+          --red:#D7263D; --card:#FBF7EF; --line:#E6DCC8; --ink2:#3A3A3F; }
+
+  @page { size: 450px 975px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--linen); }
+  body { font-family: P, sans-serif; color: var(--char); font-size: 13.5px; line-height: 1.5;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  em { font-family: S, serif; font-style: italic; font-weight: 400; letter-spacing: 0; }
+
+  .page { width: 450px; height: 975px; padding: 30px 30px 0; position: relative; overflow: hidden;
+          page-break-after: always; break-after: page; display: flex; flex-direction: column; background: var(--linen); }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .band { background: var(--char); color: var(--linen); margin: -30px -30px 18px; padding: 28px 30px 26px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 12px; letter-spacing: .14em; }
+  .brand small { display: block; font-weight: 500; font-size: 7px; letter-spacing: .22em; color: var(--stone); margin-top: 1px; }
+  .eyebrow { display: inline-block; margin-top: 26px; background: var(--sand); color: var(--char); font-weight: 600;
+             font-size: 10px; letter-spacing: .2em; padding: 4px 9px; border-radius: 3px; }
+  h1 { font-weight: 700; font-size: 36px; line-height: 1.05; letter-spacing: -.02em; margin-top: 14px; }
+  h1 em { color: var(--sand); font-size: 42px; }
+  .band .lead { margin-top: 12px; color: #D8D3CB; font-size: 13.5px; }
+  .step { align-self: flex-start; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+          color: var(--char); background: var(--sand); padding: 4px 9px; border-radius: 3px; margin-bottom: 12px; }
+  h2 { font-weight: 700; font-size: 27px; line-height: 1.1; letter-spacing: -.02em; margin-bottom: 10px; text-wrap: balance; }
+  h2 em { color: var(--red); font-size: 32px; }
+  p { margin-bottom: 9px; text-wrap: pretty; color: var(--ink2); }
+  p b, li b { color: var(--char); }
+  .how { font-weight: 600; color: var(--char); }
+  .shot { position: relative; align-self: center; margin: 4px 0 14px; }
+  .shot img { display: block; width: 100%; border-radius: 14px; border: 2px solid var(--line); background: #fff; }
+  .ring { position: absolute; border: 3.5px solid var(--red); border-radius: 14px; }
+  .note { position: absolute; font-family: C, cursive; font-size: 22px; line-height: 1.02;
+          color: var(--char); white-space: nowrap; transform: rotate(-3deg); }
+  .arrows { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
+            fill: none; stroke: var(--char); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .note.left { text-align: right; }
+  ul.check { list-style: none; display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+  ul.check li { position: relative; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px;
+                padding: 9px 12px 9px 42px; color: var(--ink2); font-size: 12.8px; line-height: 1.45; text-wrap: pretty; }
+  ul.check li::before { content: ""; position: absolute; left: 12px; top: 10px; width: 18px; height: 18px;
+                        border: 2.5px solid var(--char); border-radius: 5px; background: #fff; }
+  ul.check b { font-weight: 700; }
+
+  ol.inside { list-style: none; counter-reset: s; margin: 2px 0 8px; display: flex; flex-direction: column; gap: 5px; }
+  ol.inside li { counter-increment: s; display: flex; gap: 12px; align-items: center; background: var(--card);
+                 border: 1.5px solid var(--line); border-radius: 10px; padding: 5px 12px; font-weight: 500; }
+  ol.inside li::before { content: counter(s); flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--red);
+                         color: #fff; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  ol.inside .min { margin-left: auto; color: var(--stone); font-size: 11.5px; white-space: nowrap; }
+
+  .fill { background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 13px; font-size: 12.8px; margin: 0 0 10px; color: var(--ink2); }
+  .fill .label { font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--stone); margin-bottom: 4px; }
+  .blank { background: #EDE3CF; border-radius: 4px; padding: 0 4px; color: var(--char); }
+
+  .text-bubble { align-self: flex-end; max-width: 300px; background: var(--off); color: var(--char); border: 1.5px solid var(--line);
+                 border-radius: 16px 16px 4px 16px; padding: 10px 14px; font-size: 13px; margin: 2px 0 12px; }
+
+  ul.habits { list-style: none; margin: 14px 0 0; display: flex; flex-direction: column; gap: 18px; }
+  ul.habits li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--ink2); }
+  ul.habits li .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--char); color: var(--linen);
+                    font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  ul.habits b { font-weight: 700; color: var(--char); }
+
+  .cta { position: absolute; left: 0; right: 0; bottom: 0; background: var(--char); color: var(--linen); padding: 34px 30px 26px; }
+  .cta h3 { font-weight: 700; font-size: 26px; line-height: 1.1; letter-spacing: -.01em; }
+  .cta h3 em { color: var(--sand); font-size: 31px; }
+  .cta p { color: #D8D3CB; margin-top: 10px; font-size: 13.5px; }
+  .btn { display: block; margin-top: 16px; background: var(--red); color: #fff; text-decoration: none; border-radius: 10px;
+         padding: 12px 16px; font-weight: 700; font-size: 15px; }
+  .btn small { display: block; font-weight: 500; font-size: 11px; opacity: .9; }
+  .cta .row { margin-top: 22px; display: flex; justify-content: space-between; align-items: center; }
+  .cta .tag { font-family: S, serif; font-style: italic; color: var(--sand); font-size: 17px; }
+  .cta .legal { margin-top: 12px; font-size: 9.5px; color: var(--stone); }
+
+  .foot { margin-top: auto; flex: none; height: 46px; display: flex; align-items: center; gap: 9px; font-size: 10.5px;
+          color: var(--stone); border-top: 1.5px solid var(--line); }
+  .foot svg { width: 18px; height: 18px; flex: none; }
+  .foot .n { margin-left: auto; font-weight: 600; }
+  .small { font-size: 11px; color: var(--stone); }
+
+  .page { margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="markd" viewBox="0 0 118 118">
+    <rect x="0" y="92" width="118" height="26" rx="9" fill="#8B8680"></rect>
+    <rect x="18" y="60" width="96" height="25" rx="9" fill="#C9C6C0"></rect>
+    <rect x="8" y="29" width="76" height="24" rx="9" fill="#F5F3EF"></rect>
+    <rect x="32" y="0" width="50" height="22" rx="9" fill="#D7263D"></rect>
+  </symbol>
+  <symbol id="mark" viewBox="0 0 118 118">
+    <rect x="0" y="92" width="118" height="26" rx="9" fill="#8B8680"></rect>
+    <rect x="18" y="60" width="96" height="25" rx="9" fill="#4A4E58"></rect>
+    <rect x="8" y="29" width="76" height="24" rx="9" fill="#1C1C1E"></rect>
+    <rect x="32" y="0" width="50" height="22" rx="9" fill="#D7263D"></rect>
+  </symbol>
+</svg>
+
+<section class="page">
+  <div class="band">
+    <div class="brand"><svg width="26" height="26"><use href="#markd"></use></svg><div>CAIRNET<small>AI INTEGRATION</small></div></div>
+    <div class="eyebrow">FREE GUIDE</div>
+    <h1>Your Google profile, <em>set up in 20 minutes.</em></h1>
+    <p class="lead">When someone near you searches for your kind of work, Google shows a map and a short list of local businesses, usually above the regular websites. The profile that’s filled in, with real photos and good reviews, is the one people trust enough to call.</p>
+  </div>
+
+  <div class="shot" style="width: 205px; align-self: flex-end; margin-bottom: 10px;">
+    <img src="assets/01-near-me.png" alt="A Google search for plumber near me, showing a map and a list of local plumbers with ratings and job photos">
+    <div class="ring" style="left: -2%; top: -1.5%; width: 104%; height: 40%;"></div>
+    <div class="note left" style="right: calc(103% + 26px); top: 11%; transform: translateX(-7.2px) rotate(-3deg);">This is where<br>they pick</div><svg class="arrows"><path d="M-32.1,42.0 Q-20.1,37.2 -8.1,42.0"></path><path d="M-12.6,36.7 L-8.1,42.0 L-15.1,42.8"></path></svg>
+  </div>
+
+  <p class="how">What you’ll do, one screen at a time:</p>
+  <ol class="inside">
+    <li>Your name and category <span class="min">4 min</span></li>
+    <li>The towns you cover and your hours <span class="min">4 min</span></li>
+    <li>Every service you offer <span class="min">5 min</span></li>
+    <li>Photos of real jobs <span class="min">3 min</span></li>
+    <li>An easy way to get more reviews <span class="min">4 min</span></li>
+  </ol>
+  <p>Open this on your phone, keep Google open beside it, and tick each box as you go.</p>
+
+  <div class="foot">
+    <svg><use href="#mark"></use></svg>
+    <span>Not affiliated with Google. Screenshots: Dec 2026.</span>
+    <span class="n">1/7</span>
+  </div>
+</section>
+
+<section class="page">
+  <p class="step">Step 1 of 5 · about 4 minutes</p>
+  <h2>Find your profile, then <em>get the basics right.</em></h2>
+  <p>Sign in to Google with the account that runs your business profile, then search your business name. A row of owner buttons shows up at the top, and only you can see it. (You can also go to business.google.com.)</p>
+
+  <div class="shot" style="width: 270px;">
+    <img src="assets/02-owner-panel.png" alt="The owner buttons on Google: Edit profile, Read reviews, Photos, Posts, Edit services, Ask for reviews and more">
+    <div class="ring" style="left: 2%; top: 27%; width: 24%; height: 21%;"></div>
+    <div class="ring" style="left: 53%; top: 27%; width: 18%; height: 21%;"></div>
+    <div class="ring" style="left: 53%; top: 75%; width: 18%; height: 25%;"></div>
+    <div class="note left" style="right: calc(102% + 26px); top: 29%; transform: translateX(1.5px) rotate(-3deg);">Steps<br>1 to 3</div><svg class="arrows"><path d="M-22.6,80.0 Q-10.6,75.2 1.4,80.0"></path><path d="M-3.1,74.7 L1.4,80.0 L-5.6,80.8"></path></svg>
+    <div class="note" style="left: calc(102% + 2px); top: 16%;">Step 4</div><svg class="arrows"><path d="M270.7,53.6 Q233.5,63.3 195.7,57.0"></path><path d="M201.2,61.3 L195.7,57.0 L202.3,54.8"></path></svg>
+    <div class="note" style="left: calc(102% + 26px); top: 81%; transform: translateX(-75px) rotate(-3deg);">Step 5</div><svg class="arrows"><path d="M219.7,184.0 Q207.7,188.8 195.7,184.0"></path><path d="M200.2,189.3 L195.7,184.0 L202.6,183.2"></path></svg>
+  </div>
+
+  <p>Tap <b>Edit profile</b>. You’ll land on the About tab.</p>
+
+  <div class="shot" style="width: 255px;">
+    <img src="assets/03-about-crop.png" alt="The About tab of Edit profile, showing Business name and Business category">
+    <div class="ring" style="left: 2%; top: 49%; width: 96%; height: 21%;"></div>
+    <div class="ring" style="left: 2%; top: 74%; width: 96%; height: 24%;"></div>
+  </div>
+
+  <ul class="check">
+    <li><b>Business name:</b> exactly what’s on your truck and your invoices. Don’t add extras like “Best Plumber Toronto”. Google’s rules don’t allow it, and it can get your profile suspended.</li>
+    <li><b>Business category:</b> pick the one closest to the main work you do, like Plumber or Roofing contractor. It’s one of the main ways Google matches you to the right searches.</li>
+  </ul>
+
+  <div class="foot">
+    <svg><use href="#mark"></use></svg><span>Cairnet · Google profile guide</span><span class="n">2/7</span>
+  </div>
+</section>
+
+<section class="page">
+  <p class="step">Step 2 of 5 · about 4 minutes</p>
+  <h2>Tell Google <em>where you work and when.</em></h2>
+  <p>Still in Edit profile, tap the <b>Location</b> tab.</p>
+
+  <div class="shot" style="width: 210px; margin-bottom: 20px;">
+    <img src="assets/04-location-crop.png" alt="The Location tab: Business location, Service area with six towns, Hours and Special hours">
+    <div class="ring" style="left: 2%; top: 7%; width: 96%; height: 11%;"></div>
+    <div class="ring" style="left: 2%; top: 19.5%; width: 96%; height: 24%;"></div>
+    <div class="ring" style="left: 2%; top: 91.5%; width: 96%; height: 8.5%;"></div>
+    <div class="note left" style="right: calc(103% + 24px); top: 7%; transform: translateX(-0.8px) rotate(-3deg);">Hide your<br>address</div><svg class="arrows"><path d="M-23.8,46.0 Q-11.8,41.2 0.2,46.0"></path><path d="M-4.3,40.7 L0.2,46.0 L-6.8,46.8"></path></svg>
+    <div class="note left" style="right: calc(103% + 24px); top: 26%; transform: translateX(-0.8px) rotate(-3deg);">Your towns,<br>by name</div><svg class="arrows"><path d="M-23.8,122.0 Q-11.8,117.2 0.2,122.0"></path><path d="M-4.3,116.7 L0.2,122.0 L-6.8,122.8"></path></svg>
+    <div class="note left" style="right: calc(103% + 24px); top: 90%; transform: translateX(-0.2px) rotate(-3deg);">Holidays</div><svg class="arrows"><path d="M-23.8,370.8 Q-11.6,366.6 0.2,372.0"></path><path d="M-4.1,366.4 L0.2,372.0 L-6.8,372.4"></path></svg>
+  </div>
+
+  <ul class="check">
+    <li><b>Business location:</b> if you go to your customers and they don’t come to you, clear your address. Google asks service businesses to hide it, and your home stays private.</li>
+    <li><b>Service area:</b> add the towns you actually drive to, by name. You can list up to 20, and Google says they shouldn’t stretch past about 2 hours’ drive.</li>
+    <li><b>Hours:</b> set the hours you pick up the phone, so nobody calls when you’re closed and gives up on you.</li>
+    <li><b>Special hours:</b> add your holiday hours before each holiday. It saves a customer a wasted call on Christmas Eve.</li>
+  </ul>
+
+  <div class="foot">
+    <svg><use href="#mark"></use></svg><span>Cairnet · Google profile guide</span><span class="n">3/7</span>
+  </div>
+</section>
+
+<section class="page">
+  <p class="step">Step 3 of 5 · about 5 minutes</p>
+  <h2>List <em>every service you offer.</em></h2>
+  <p>Back on the owner buttons, tap the arrow to see more, then tap <b>Edit services</b>.</p>
+
+  <div class="shot" style="width: 246px;">
+    <img src="assets/05-services.png" alt="The Services screen: the primary category, a list of services, and Add more services">
+    <div class="ring" style="left: 2%; top: 12%; width: 60%; height: 11%;"></div>
+    <div class="ring" style="left: 4%; top: 74.5%; width: 50%; height: 9%;"></div>
+    <div class="note" style="left: 73%; top: 7%; transform: translateX(8.2px) rotate(-3deg);">Your main<br>category</div><svg class="arrows"><path d="M180.5,56.0 Q168.5,60.8 156.5,56.0"></path><path d="M161.0,61.3 L156.5,56.0 L163.5,55.2"></path></svg>
+    <div class="note" style="left: 64%; top: 72%; transform: translateX(10.7px) rotate(-3deg);">One line<br>per job</div><svg class="arrows"><path d="M160.8,252.0 Q148.8,256.8 136.8,252.0"></path><path d="M141.3,257.3 L136.8,252.0 L143.8,251.2"></path></svg>
+  </div>
+
+  <ul class="check">
+    <li><b>Add every job you do</b> as its own service, in your customers’ words: “water heater replacement”, “drain cleaning”, “roof leak repair”, not just “plumbing services”. People search for the job, not the trade.</li>
+    <li><b>Tap a service to add a short line about it.</b> Leave prices and phone numbers out of the service name, because Google turns those down.</li>
+    <li><b>Write your description</b> in Edit profile, on the About tab. Leave out links and special offers, which Google doesn’t allow there. Fill in the blanks:</li>
+  </ul>
+
+  <div class="fill">
+    <p class="label">Your description</p>
+    We’re a <span class="blank">trade</span> business serving <span class="blank">town</span>, <span class="blank">town</span> and <span class="blank">town</span>. We’ve been doing <span class="blank">your main jobs</span> for <span class="blank">years</span> years. <span class="blank">What makes you easy to hire: on time, clean, licensed and insured</span>. Call or message us and <span class="blank">how fast you get back to people</span>.
+  </div>
+
+  <div class="foot">
+    <svg><use href="#mark"></use></svg><span>Cairnet · Google profile guide</span><span class="n">4/7</span>
+  </div>
+</section>
+
+<section class="page">
+  <p class="step">Step 4 of 5 · about 3 minutes</p>
+  <h2>Add photos of <em>real jobs.</em></h2>
+  <p>On the owner buttons, tap <b>Photos</b>, then <b>Add photos</b>.</p>
+
+  <div class="shot" style="width: 300px;">
+    <img src="assets/06-photos.png" alt="The Photos and videos screen with View all photos and Add photos buttons">
+    <div class="ring" style="left: 45.5%; top: 69%; width: 38%; height: 29%;"></div>
+  </div>
+
+  <p>Look how these plumbers show their own work right in the search results, before anyone taps through:</p>
+
+  <div class="shot" style="width: 270px; align-self: flex-start;">
+    <img src="assets/06-listings.png" alt="Two plumbers in Google search results, each with photos of their own jobs beside the listing. Names are blurred.">
+    <div class="ring" style="left: 64.5%; top: 6%; width: 37%; height: 30%;"></div>
+    <div class="ring" style="left: 64.5%; top: 55.5%; width: 37%; height: 30%;"></div>
+    <div class="note" style="left: calc(102% + 22px); top: 36%; transform: translateX(11.9px) rotate(-3deg);">Their own<br>work</div><svg class="arrows"><path d="M302.0,77.2 Q283.8,66.4 278.0,46.0"></path><path d="M276.5,52.8 L278.0,46.0 L282.9,51.1"></path><path d="M302.0,119.4 Q284.7,127.9 278.0,146.0"></path><path d="M283.3,141.3 L278.0,146.0 L277.1,139.1"></path></svg>
+  </div>
+
+  <ul class="check">
+    <li><b>The finished job,</b> and a before and after when you have one.</li>
+    <li><b>Your truck, your crew at work and your logo,</b> so people know who’s pulling into their driveway.</li>
+    <li><b>A few new ones every month.</b> Google’s own tip on the owner screen: recent photos can increase trust in your business.</li>
+  </ul>
+  <p class="small">Use your own photos of your own work. Google asks that photos show the real business, and customers can tell.</p>
+
+  <div class="foot">
+    <svg><use href="#mark"></use></svg><span>Cairnet · Google profile guide</span><span class="n">5/7</span>
+  </div>
+</section>
+
+<section class="page">
+  <p class="step">Step 5 of 5 · about 4 minutes</p>
+  <h2>Ask for the review <em>before you leave the driveway.</em></h2>
+  <p>On the owner buttons, tap <b>Ask for reviews</b>. Copy your link once and save it where you can paste it fast, like a note or a text shortcut on your phone.</p>
+
+  <div class="shot" style="width: 230px;">
+    <img src="assets/07-review-link.png" alt="The Share window for your review link, with Tap to copy link and the link underneath">
+    <div class="ring" style="left: 7%; top: 73%; width: 86%; height: 19%;"></div>
+    <div class="note left" style="right: calc(103% + 24px); top: 75%; transform: translateX(11.7px) rotate(-3deg);">Copy<br>this once</div><svg class="arrows"><path d="M-11.9,212.0 Q0.1,207.2 12.1,212.0"></path><path d="M7.6,206.7 L12.1,212.0 L5.1,212.8"></path></svg>
+  </div>
+
+  <p>Then text it while you’re still parked outside. That’s when they’re happiest with the job, and it takes them a minute while it’s fresh.</p>
+  <div class="text-bubble">Thanks again for having us out today, <span class="blank">name</span>. If you have a minute, a quick Google review really helps other folks nearby find us: <span class="blank">your link</span></div>
+
+  <ul class="check">
+    <li><b>Reply to every review,</b> good or bad, with a thank-you or a fix. The next customer reads your replies.</li>
+    <li><b>Ask every customer, not just the happy ones,</b> and never offer a discount or gift for a review. Google’s rules forbid both.</li>
+  </ul>
+
+  <div class="foot">
+    <svg><use href="#mark"></use></svg><span>Cairnet · Google profile guide</span><span class="n">6/7</span>
+  </div>
+</section>
+
+<section class="page">
+  <p class="step">Keep it going</p>
+  <h2>Twenty minutes today,<br><em>a few seconds a job after.</em></h2>
+  <ul class="habits">
+    <li><span class="n">1</span><div><b>After every job:</b> text your review link before you pull away.</div></li>
+    <li><span class="n">2</span><div><b>Every week:</b> reply to your new reviews.</div></li>
+    <li><span class="n">3</span><div><b>Every month:</b> add a few photos from recent jobs.</div></li>
+    <li><span class="n">4</span><div><b>Before each holiday:</b> set your special hours.</div></li>
+  </ul>
+
+  <div class="cta">
+    <h3>Rather not <em>remember every time?</em></h3>
+    <p>We can set it up so the review text goes out by itself as soon as you mark a job done, with your customer’s name and your link already in it. It’s one of the things Cairnet Autopilot does. Send us a message and we’ll show you how it would work for you.</p>
+    <a class="btn" href="https://cairnetint.com">cairnetint.com<small>Your next move, marked in stone.</small></a>
+    <div class="row">
+      <div class="brand"><svg width="26" height="26"><use href="#markd"></use></svg><div>CAIRNET<small>AI INTEGRATION</small></div></div>
+      <span class="n" style="font-size:10.5px;color:var(--stone);font-weight:600">7/7</span>
+    </div>
+    <p class="legal">Cairnet is not affiliated with Google.</p>
+  </div>
+</section>
+
+
+
+
+</body></html>
