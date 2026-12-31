@@ -12,7 +12,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { X } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ArrowDown, X } from 'lucide-react';
 import { mark } from '@/lib/tokens';
 import { SlotContext } from '@/lib/slot';
 import { useEntrance } from '@/lib/useEntrance';
@@ -20,8 +21,9 @@ import Photo from './Photo';
 import './ServiceFolder.css';
 
 /**
- * One service as a folder. Opening it fans out the files inside; clicking a file
- * pulls it out and grows it into a reading card.
+ * One service as a folder. Clicking it brings the whole folder to the front of the
+ * page with its files fanned out (FolderFront); clicking a file pulls it out and
+ * grows it into a reading card.
  *
  * Built from Kedhareswer Naidu's Glassmorphism Folder Cards on 21st.dev (MIT),
  * picked by A on 2026-11-02 to make the service cards livelier. The mechanics are
@@ -340,6 +342,84 @@ function catchFile(file: HTMLElement | null | undefined) {
   });
 }
 
+/** The size the folder's copy came out at, so both outlines can be drawn to fit. */
+function useFolderSize(ref: RefObject<HTMLElement>) {
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const write = () => setSize({ w: el.offsetWidth, h: el.offsetHeight });
+    write();
+    const ro = new ResizeObserver(write);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return {
+    backClip: size ? `path('${backPath(size.w, size.h)}')` : undefined,
+    frontClip: size ? `path('${frontPath(size.w, size.h - PEEK)}')` : undefined,
+  };
+}
+
+/** The photograph, as a print held in the pocket with a paper clip (A, 2026-11-03).
+ *  It hangs over the top edge of the glass so all of it shows, lifts on hover, and
+ *  slides aside when the folder opens so it never covers the files. */
+function Print({ photo, position }: { photo: string; position?: string }) {
+  return (
+    <div aria-hidden className="sf-print">
+      <Photo name={photo} position={position} sizes="200px" className="h-full w-full" />
+      <svg className="sf-clip" viewBox="0 0 20 52" aria-hidden>
+        <path d="M6 44V12a5 5 0 0 1 10 0v34a7 7 0 0 1-14 0V16" />
+      </svg>
+    </div>
+  );
+}
+
+/** The files in the pocket. Without `onPick` they are only drawn: the folder in
+ *  the row shows paper, and the files are opened from the folder at the front. */
+function Files({ files, label, onPick }: { files: FolderFile[]; label: string; onPick?: (i: number) => void }) {
+  const ref = useRef<HTMLUListElement>(null);
+  const live = Boolean(onPick);
+  useEffect(() => {
+    ref.current?.toggleAttribute('inert', !live);
+  }, [live]);
+  return (
+    <ul ref={ref} className="sf-files" aria-label={label}>
+      {files.map((file, i) => (
+        <li key={file.name} className="contents">
+          <button
+            type="button"
+            data-sf-file={i}
+            className="sf-sheet"
+            style={
+              {
+                '--sf-slot': fanSlot(i, files.length),
+                '--sf-depth': files.length - 1 - i,
+                '--sf-jx': `${(jitter(file.name) * 10).toFixed(2)}px`,
+                '--sf-jr': `${(jitter(file.name + '~') * 3.2).toFixed(2)}deg`,
+                zIndex: i + 1,
+              } as CSSProperties
+            }
+            onClick={() => onPick?.(i)}
+          >
+            <span className="sf-sheet-head">
+              {/* Files are in the order the work happens; the number says so. */}
+              <span className="sf-sheet-num">{String(i + 1).padStart(2, '0')}</span>
+              <span className="sf-sheet-name">{file.name}</span>
+              {file.meta ? <span className="sf-sheet-meta">{file.meta}</span> : null}
+            </span>
+            <span aria-hidden className="sf-lines">
+              <i style={{ width: '86%' }} />
+              <i style={{ width: '92%' }} />
+              <i style={{ width: '64%' }} />
+              <i style={{ width: '78%' }} />
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function ServiceFolder({
   name,
   promise,
@@ -356,12 +436,8 @@ export default function ServiceFolder({
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const filesRef = useRef<HTMLUListElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-  const [isOpen, setOpen] = useState(false);
-  const [reading, setReading] = useState<number | null>(null);
-  const filesId = useId();
+  const { backClip, frontClip } = useFolderSize(bodyRef);
 
   // Entrance: drawn finished, hidden only once we know it may animate.
   const mayAnimate = useEntrance();
@@ -385,17 +461,6 @@ export default function ServiceFolder({
       window.clearTimeout(t);
     };
   }, [mayAnimate, seen, delay]);
-
-  // Measure the folder so both outlines fit the copy at whatever width it got.
-  useLayoutEffect(() => {
-    const el = bodyRef.current;
-    if (!el) return;
-    const write = () => setSize({ w: el.offsetWidth, h: el.offsetHeight });
-    write();
-    const ro = new ResizeObserver(write);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   // The lean. Written straight to CSS variables on animation frames, never
   // through React state, and only for a mouse: a finger has no hover to lean on.
@@ -431,59 +496,37 @@ export default function ServiceFolder({
     };
   }, []);
 
-  // In the carousel, a folder that leaves the middle shuts behind it, so the row
-  // never carries an open folder off to the side. At phone width it never fans
-  // out at all: tapping it opens the whole folder in one reading card.
-  const { dormant, compact } = useContext(SlotContext);
+  // On a computer, opening brings the whole folder to the front of the page
+  // (FolderFront). At phone width it opens everything in one reading card.
+  const { dormant, compact, summoned, hold } = useContext(SlotContext);
   const [paging, setPaging] = useState(false);
-  useEffect(() => {
-    if (dormant || compact) setOpen(false);
-  }, [dormant, compact]);
+  const [fronting, setFronting] = useState(false);
   useEffect(() => {
     if (dormant) setPaging(false);
   }, [dormant]);
-
-  // Closed files are out of the tab order and the accessibility tree.
   useEffect(() => {
-    filesRef.current?.toggleAttribute('inert', !isOpen);
-  }, [isOpen]);
+    if (compact) setFronting(false);
+  }, [compact]);
 
-  // Escape or a press anywhere else shuts the folder, unless a file is being read.
+  // A folder clicked at the side of the row opens too, from where it was.
   useEffect(() => {
-    if (!isOpen || reading !== null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      toggleRef.current?.focus();
-    };
-    const onDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onDown);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onDown);
-    };
-  }, [isOpen, reading]);
+    if (summoned) setFronting(true);
+  }, [summoned]);
 
-  // The whole front toggles, like the card it replaced, except presses on a
-  // link or a file, which have jobs of their own.
+  // The whole front is the button, like the card it replaced.
   function onFrontClick(e: MouseEvent<HTMLElement>) {
-    if ((e.target as HTMLElement).closest('a, [data-sf-keep]')) return;
+    if ((e.target as HTMLElement).closest('a')) return;
+    hold();
     if (compact) setPaging(true);
-    else setOpen((o) => !o);
+    else setFronting(true);
   }
-
-  const backClip = size ? `path('${backPath(size.w, size.h)}')` : undefined;
-  const frontClip = size ? `path('${frontPath(size.w, size.h - PEEK)}')` : undefined;
 
   return (
     <div
       ref={rootRef}
       className="sf-root"
       data-tone={tone}
-      data-open={isOpen || undefined}
+      data-fronted={fronting || undefined}
       data-pending={(mayAnimate && !seen) || undefined}
       style={{ paddingTop: HEAD } as CSSProperties}
     >
@@ -491,26 +534,7 @@ export default function ServiceFolder({
         <div aria-hidden className="sf-shadow" />
         <div aria-hidden className="sf-back" style={{ clipPath: backClip }} />
 
-        {/* The photograph, as a print tucked into the pocket in front of the
-            files and held with a paper clip (A's pick of three, 2026-11-03). It
-            was a band behind the tab first, and the glass left a 74px strip of
-            it showing, which was not enough to tell what any photo was. The
-            print hangs over the top edge of the glass rather than tucking
-            behind it (A, 2026-11-03), so all of it shows; it lifts on hover and
-            slides aside when the folder opens, so it never covers the files. */}
-        {photo ? (
-          <div aria-hidden className="sf-print">
-            <Photo
-              name={photo}
-              position={photoPosition}
-              sizes="200px"
-              className="h-full w-full"
-            />
-            <svg className="sf-clip" viewBox="0 0 20 52" aria-hidden>
-              <path d="M6 44V12a5 5 0 0 1 10 0v34a7 7 0 0 1-14 0V16" />
-            </svg>
-          </div>
-        ) : null}
+        {photo ? <Print photo={photo} position={photoPosition} /> : null}
 
         <article className="sf-front" style={{ clipPath: frontClip }} onClick={onFrontClick}>
           <div aria-hidden className="sf-tint" />
@@ -523,82 +547,42 @@ export default function ServiceFolder({
 
             <div className="sf-face mt-4">{closed}</div>
 
-            {/* What opening adds, below the description rather than in place of
-                it. Sharing one cell made every folder as tall as its open state
-                and left a hole under the shut copy. Height animates on
-                grid-template-rows, 0fr to 1fr, the same as the card it replaced. */}
-            <div className="sf-more grid" aria-hidden={!isOpen}>
-              <div className="overflow-hidden">
-                <div className="sf-face pt-5">{openContent}</div>
-              </div>
-            </div>
-
             <button
               ref={toggleRef}
               type="button"
-              // On a phone the button opens the reading card, a dialog.
-              aria-expanded={compact ? undefined : isOpen}
-              aria-controls={compact ? undefined : filesId}
-              aria-haspopup={compact ? 'dialog' : undefined}
+              aria-haspopup="dialog"
               className="sf-toggle mt-6 flex items-center gap-3 rounded-brand text-base font-bold"
             >
-              {/* The FAQ's plus to minus. */}
               <span aria-hidden className="relative h-4 w-4 shrink-0">
                 <span className="sf-glyph absolute left-0 top-[7px] h-[2px] w-4 rounded-brand" />
-                <span className="sf-glyph sf-glyph-v absolute left-[7px] top-0 h-4 w-[2px] rounded-brand" />
+                <span className="sf-glyph absolute left-[7px] top-0 h-4 w-[2px] rounded-brand" />
               </span>
               {toggleLabel}
             </button>
           </div>
         </article>
 
-        {/* After the front in the DOM so the files come next in tab order once
-            the folder opens; z-index, not source order, keeps them behind the glass. */}
-        <ul ref={filesRef} id={filesId} className="sf-files" aria-label={`${name}, what’s included`}>
-          {files.map((file, i) => (
-            <li key={file.name} className="contents">
-              <button
-                type="button"
-                data-sf-keep
-                data-sf-file={i}
-                className="sf-sheet"
-                style={
-                  {
-                    '--sf-slot': fanSlot(i, files.length),
-                    '--sf-depth': files.length - 1 - i,
-                    '--sf-jx': `${(jitter(file.name) * 10).toFixed(2)}px`,
-                    '--sf-jr': `${(jitter(file.name + '~') * 3.2).toFixed(2)}deg`,
-                    zIndex: i + 1,
-                  } as CSSProperties
-                }
-                onClick={() => setReading(i)}
-              >
-                <span className="sf-sheet-head">
-                  {/* Files are in the order the work happens; the number says so. */}
-                  <span className="sf-sheet-num">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="sf-sheet-name">{file.name}</span>
-                  {file.meta ? <span className="sf-sheet-meta">{file.meta}</span> : null}
-                </span>
-                <span aria-hidden className="sf-lines">
-                  <i style={{ width: '86%' }} />
-                  <i style={{ width: '92%' }} />
-                  <i style={{ width: '64%' }} />
-                  <i style={{ width: '78%' }} />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <Files files={files} label={`${name}, what’s included`} />
       </div>
 
-      <FileReader
-        folder={name}
-        files={files}
-        index={reading}
-        tone={tone}
-        onClose={() => setReading(null)}
-        rootRef={rootRef}
-      />
+      {fronting ? (
+        <FolderFront
+          rowRef={rootRef}
+          onClose={() => {
+            setFronting(false);
+            toggleRef.current?.focus({ preventScroll: true });
+          }}
+          name={name}
+          promise={promise}
+          closed={closed}
+          open={openContent}
+          files={files}
+          tone={tone}
+          blaze={blaze}
+          photo={photo}
+          photoPosition={photoPosition}
+        />
+      ) : null}
 
       <FolderPage
         shown={paging}
@@ -615,6 +599,224 @@ export default function ServiceFolder({
         filesLabel={toggleLabel}
       />
     </div>
+  );
+}
+
+/**
+ * The folder at the front of the page, on a computer (A, 2026-12-31).
+ *
+ * It used to open where it stood in the row, which made it taller than most
+ * laptop screens, so the files or the copy ran off the edge. Now a click lifts
+ * the folder off the row to the middle of the window with the page blurred
+ * behind, and the whole of it is always in view: the files, the copy and the
+ * button. It is wider than in the row and sets its copy in two columns, so it is
+ * short enough for a laptop; on a window shorter still it is scaled down to fit.
+ *
+ * A line above the files says they can be opened, and once the folder has landed
+ * they each give one small lift, front to back.
+ *
+ * It is a modal `<dialog>` like the reading cards, drawn into the body because a
+ * folder clicked at the side is still inert in its slot when this opens. The
+ * file reader opens on top of it and its card flies out of this folder.
+ */
+function FolderFront({
+  rowRef,
+  onClose,
+  name,
+  promise,
+  closed,
+  open,
+  files,
+  tone,
+  blaze,
+  photo,
+  photoPosition,
+}: {
+  /** The folder in the row, which this lifts off and lands back on. */
+  rowRef: RefObject<HTMLDivElement>;
+  onClose: () => void;
+} & Pick<
+  Props,
+  'name' | 'promise' | 'closed' | 'open' | 'files' | 'tone' | 'blaze' | 'photo' | 'photoPosition'
+>) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const liftRef = useRef<HTMLDivElement>(null);
+  const fitRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
+  const titleId = useId();
+  const [fanned, setFanned] = useState(false);
+  const [reading, setReading] = useState<number | null>(null);
+  const { backClip, frontClip } = useFolderSize(bodyRef);
+
+  /** From the folder in the row to here: same shape of move out and back. */
+  function flight() {
+    const from = rowRef.current?.querySelector('.sf-tilt')?.getBoundingClientRect();
+    const to = bodyRef.current?.getBoundingClientRect();
+    const lift = liftRef.current?.getBoundingClientRect();
+    if (!from?.width || !to?.width || !lift) return null;
+    const k = from.width / to.width;
+    // The lift box scales about its own centre, so carry the folder's offset
+    // from that centre through the scale.
+    const cx = lift.left + lift.width / 2;
+    const cy = lift.top + lift.height / 2;
+    const x = from.left + from.width / 2 - (cx + (to.left + to.width / 2 - cx) * k);
+    const y = from.top + from.height / 2 - (cy + (to.top + to.height / 2 - cy) * k);
+    return `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${k.toFixed(4)})`;
+  }
+
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    const fit = fitRef.current;
+    if (!dialog || !fit) return;
+    if (!dialog.open) dialog.showModal();
+    // Focus starts on the folder itself, so no control wears a ring before the
+    // reader has pressed a key.
+    dialog.focus({ preventScroll: true });
+
+    // Whole folder in frame, whatever the window.
+    const write = () => {
+      const room = Math.min((window.innerHeight - 32) / fit.offsetHeight, (window.innerWidth - 32) / fit.offsetWidth);
+      fit.style.transform = room < 1 ? `scale(${room.toFixed(4)})` : '';
+    };
+    write();
+    const ro = new ResizeObserver(write);
+    ro.observe(fit);
+    window.addEventListener('resize', write);
+
+    const timers: number[] = [];
+    const from = reducedMotion() ? null : flight();
+    if (from) {
+      liftRef.current?.animate([{ transform: from }, { transform: 'none' }], {
+        duration: 560,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      });
+      liftRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+      fadeBackdrop(dialog, 0, 1, 420);
+      timers.push(window.setTimeout(() => setFanned(true), 160));
+      files.forEach((_, i) =>
+        timers.push(
+          window.setTimeout(
+            () => catchFile(rootRef.current?.querySelector<HTMLElement>(`[data-sf-file="${files.length - 1 - i}"]`)),
+            1250 + i * 110,
+          ),
+        ),
+      );
+    } else setFanned(true);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', write);
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Back onto the row, then gone. `now` skips the flight. */
+  async function close(now = false) {
+    const dialog = ref.current;
+    if (!dialog || closing.current) return;
+    closing.current = true;
+    const to = now || reducedMotion() ? null : flight();
+    if (to && liftRef.current) {
+      setFanned(false);
+      fadeBackdrop(dialog, 1, 0, 380);
+      liftRef.current.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], {
+        duration: 400,
+        fill: 'forwards',
+      });
+      await liftRef.current
+        .animate([{ transform: 'none' }, { transform: to }], {
+          duration: 400,
+          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          fill: 'forwards',
+        })
+        .finished.catch(() => undefined);
+    }
+    dialog.close();
+    onClose();
+  }
+
+  return createPortal(
+    <>
+      <dialog
+        ref={ref}
+        className="sf-stage"
+        tabIndex={-1}
+        aria-labelledby={titleId}
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
+        onClick={(e) => {
+          const el = e.target as HTMLElement;
+          // A link down this page closes the folder at once, or the page would
+          // scroll behind it.
+          if (el.closest('a')?.getAttribute('href')?.startsWith('#')) close(true);
+          else if (!el.closest('.sf-front, .sf-sheet, .sf-stage-bar')) close();
+        }}
+      >
+        <div ref={liftRef} className="sf-stage-lift">
+          <div ref={fitRef} className="sf-stage-fit">
+            <div className="sf-stage-bar">
+              <p className="sf-stage-hint text-sm font-bold tracking-label">
+                <ArrowDown aria-hidden className="h-4 w-4" strokeWidth={2.5} />
+                <span>
+                  <span className="sf-if-mouse">Click</span>
+                  <span className="sf-if-touch">Tap</span> any file to read it
+                </span>
+              </p>
+              <button type="button" onClick={() => close()} aria-label={`Close ${name}`} className="sf-stage-close">
+                <X aria-hidden className="h-5 w-5" strokeWidth={2.25} />
+              </button>
+            </div>
+
+            <div
+              ref={rootRef}
+              className="sf-root"
+              data-tone={tone}
+              data-open={fanned || undefined}
+              style={{ paddingTop: HEAD }}
+            >
+              <div ref={bodyRef} className="sf-tilt" style={{ paddingTop: PEEK }}>
+                <div aria-hidden className="sf-shadow" />
+                <div aria-hidden className="sf-back" style={{ clipPath: backClip }} />
+                {photo ? <Print photo={photo} position={photoPosition} /> : null}
+                {/* Before the front in the DOM: the hint is about them, so they
+                    come first in tab order. z-index keeps them behind the glass. */}
+                <Files files={files} label={`${name}, what’s included`} onPick={setReading} />
+                <div className="sf-front" style={{ clipPath: frontClip }}>
+                  <div aria-hidden className="sf-tint" />
+                  <div aria-hidden className="sf-spec" />
+                  {blaze ? <span aria-hidden className="sf-blaze" /> : null}
+                  <div className="sf-copy">
+                    <div>
+                      <h2 id={titleId} className="sf-name text-xl font-bold tracking-title">
+                        {name}
+                      </h2>
+                      <p className="sf-promise mt-2 text-cta font-bold leading-snug">{promise}</p>
+                      <div className="sf-face mt-4">{closed}</div>
+                    </div>
+                    <div className="sf-face">{open}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </dialog>
+
+      <FileReader
+        folder={name}
+        files={files}
+        index={reading}
+        tone={tone ?? 'dark'}
+        onClose={() => setReading(null)}
+        rootRef={rootRef}
+      />
+    </>,
+    document.body,
   );
 }
 

@@ -48,9 +48,10 @@ import './ServiceCarousel.css';
  * - Clicking, dragging or swiping stops the drift for good: the reader has taken
  *   over. Content that moves on its own for more than five seconds needs a way to
  *   stop it, WCAG 2.2.2, and that is it, as on the How it works slider.
- * - Clicking a folder at the side brings it to the middle, the short way round. Once there it is the
- *   same folder as before: click it to fan out its files, click a file to read
- *   it with the page blurred behind.
+ * - Clicking any folder brings it to the front of the page with its files fanned
+ *   out, all of it in view (A, 2026-12-31); click a file to read it. One clicked
+ *   at the side also moves to the middle of the row behind, the short way round.
+ *   On a phone a side folder only moves to the middle.
  * - It follows a finger, a mouse drag or a two-finger trackpad swipe, and lands
  *   on a folder when let go. The arrows, the dots and the left and right keys
  *   move it a folder at a time.
@@ -106,6 +107,8 @@ export default function ServiceCarousel({
 
   const [active, setActive] = useState(0);
   const [stopped, setStopped] = useState(false);
+  const [summons, setSummons] = useState({ i: -1, count: 0 });
+  const hold = useCallback(() => setStopped(true), []);
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
   const [compact, setCompact] = useState(false);
@@ -369,15 +372,20 @@ export default function ServiceCarousel({
                 }}
                 className="sc-face"
               >
-                <SlotContext.Provider value={{ dormant: d !== 0, compact }}>{slide}</SlotContext.Provider>
+                <SlotContext.Provider value={{ dormant: d !== 0, compact, summoned: summons.i === i ? summons.count : 0, hold }}>
+                  {slide}
+                </SlotContext.Provider>
               </div>
               {d !== 0 ? (
                 <button
                   type="button"
                   className="sc-pick"
                   tabIndex={Math.abs(d) > 1 ? -1 : 0}
-                  aria-label={`Bring ${names[i]} to the middle`}
-                  onClick={() => go(i)}
+                  aria-label={compact ? `Bring ${names[i]} to the middle` : `Open ${names[i]}`}
+                  onClick={() => {
+                    go(i);
+                    if (!compact) setSummons((s) => ({ i, count: s.count + 1 }));
+                  }}
                 />
               ) : null}
             </div>

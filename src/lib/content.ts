@@ -72,7 +72,7 @@ export const hero = {
 
 export const services = {
   heading: 'Where to start',
-  lede: 'If you already know exactly what you want built, go straight to it. If you don’t, start with an assessment. The other 3 are usually what it turns up.',
+  lede: 'Each folder below is one of our services. Open one to see what it does and what’s included. Not sure which you need? Start with the assessment. The other 3 are usually what it turns up.',
   /**
    * The front door card carries these three beats as well as its body copy.
    * Straight out of how-it-works(assessment).md: "One conversation, a written

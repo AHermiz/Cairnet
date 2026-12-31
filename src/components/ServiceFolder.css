@@ -161,7 +161,7 @@
       calc(var(--sf-jx) + var(--sf-slot) * var(--sf-spread)),
       calc(var(--sf-lift) + var(--sf-depth) * var(--sf-stack) * -1)
     )
-    rotate(calc(var(--sf-jr) + var(--sf-slot) * var(--sf-fan)));
+    rotate(calc(var(--sf-jr) * var(--sf-loose, 1) + var(--sf-slot) * var(--sf-fan)));
   transition:
     transform 0.75s var(--sf-spring) calc(var(--sf-depth) * 40ms),
     box-shadow 0.4s var(--ease-state),
@@ -301,22 +301,105 @@
   background: var(--sf-ink);
   transition: transform 200ms var(--ease-state);
 }
-.sf-root[data-open] .sf-glyph-v {
-  transform: scaleY(0);
-}
 .sf-toggle:focus-visible {
   outline: 2px solid var(--sf-ink);
   outline-offset: 4px;
 }
-.sf-more {
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition: grid-template-rows 300ms var(--ease-state), visibility 0s 300ms;
+/* The folder at the front of the page (FolderFront, 2026-12-31). The dialog is
+   the whole window; the folder sits in the middle of it, wider than in the row
+   and with its copy in two columns, so all of it fits a laptop's height. The
+   component scales .sf-stage-fit down when a window is shorter still. */
+.sf-root[data-fronted] .sf-tilt {
+  opacity: 0;
 }
-.sf-root[data-open] .sf-more {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition-delay: 0s;
+.sf-root .sf-tilt {
+  transition: transform 0.9s var(--ease-settle), opacity 0.16s linear;
+}
+.sf-stage {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.sf-stage[open] {
+  display: grid;
+  /* Fixed to the window, so a folder taller than it still centres before the
+     component scales it down. */
+  grid-template: 100% / 100%;
+  place-items: center;
+}
+.sf-stage:focus-visible {
+  outline: none;
+}
+.sf-stage::backdrop {
+  background: rgb(18 18 20 / 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.sf-stage-fit {
+  width: min(920px, calc(100vw - 4rem));
+  padding-bottom: 12px;
+}
+.sf-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sf-stage-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: theme('colors.mist');
+}
+.sf-if-touch {
+  display: none;
+}
+@media (hover: none) {
+  .sf-if-mouse {
+    display: none;
+  }
+  .sf-if-touch {
+    display: inline;
+  }
+}
+.sf-stage-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: theme('borderRadius.brand');
+  color: theme('colors.offwhite');
+  transition: background-color 200ms var(--ease-state);
+}
+.sf-stage-close:hover {
+  background: theme('colors.surface-raised');
+}
+.sf-stage-close:focus-visible {
+  outline: 2px solid theme('colors.offwhite');
+  outline-offset: -2px;
+}
+/* A wide file turns a long edge, so the same angles look steeper than in the row. */
+.sf-stage .sf-root {
+  --sf-loose: 0.4;
+}
+.sf-stage .sf-root[data-open] {
+  --sf-fan: 0.5deg;
+}
+/* The print has slid away here, so the copy can start higher. */
+.sf-stage .sf-copy {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  padding: 60px 40px 36px;
+}
+.sf-stage .sf-blaze {
+  top: 60px;
 }
 
 /* The reading card grows out of the file, so it is paper like the file. */
