@@ -54,11 +54,10 @@ function SwitchTo({ kind }: { kind: 'questions' | 'assessment' }) {
 }
 
 /**
- * The booking page. It opens on the 15-minute call, which has no charge, so a
- * visitor from the outreach emails sees no price. The assessment is the second
- * tab, and its price, terms and recording notice sit in that tab's panel and show
- * only when it is selected. This is still the only page on the site with a price
- * on it. Plain `/book` and `/book/#questions-call` open the call; `/book/#assessment`
+ * The booking page. It opens on the 15-minute call, which has no charge, and
+ * the assessment is the second tab, with its terms and recording notice in that
+ * tab's panel. No price is shown on the page (A, 2026-12-31); Cal.com shows the
+ * fee when someone goes to pay. Plain `/book` and `/book/#questions-call` open the call; `/book/#assessment`
  * opens the assessment.
  *
  * Same grounds as the home page: a charcoal head under the floating nav, then an
@@ -68,7 +67,7 @@ function SwitchTo({ kind }: { kind: 'questions' | 'assessment' }) {
  * picking a time meant scrolling a 1,400px tall widget.
  *
  * No Signal on this page. The action is the calendar's confirm button, which
- * Cal.com draws in charcoal, and a red price would read as a sale sticker.
+ * Cal.com draws in charcoal, and it stays the only strong mark here.
  */
 export default function BookPage() {
   const intro = {
@@ -82,8 +81,7 @@ export default function BookPage() {
       <>
         <div className="mb-8 grid items-start gap-gutter md:grid-cols-2">
           <div>
-            <p className="text-4xl font-bold tracking-claim">{book.price}</p>
-            <p className="mt-2 text-base text-slate">{book.priceNote}</p>
+            <p className="text-lg font-bold leading-snug">{book.feeNote}</p>
             <ul className="mt-6 space-y-3 border-t border-neutral-200 pt-6">
               {services.frontDoorBeats.map((beat) => (
                 <li key={beat} className="flex gap-3 text-base leading-body">
@@ -94,7 +92,7 @@ export default function BookPage() {
             </ul>
           </div>
 
-          <div className="md:pt-2">
+          <div>
             <p className="text-lg font-bold leading-snug">{book.refund}</p>
             {book.fineprint.map((line) => (
               <p key={line} className="mt-3 text-sm leading-body text-slate">

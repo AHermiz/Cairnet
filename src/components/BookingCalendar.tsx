@@ -32,7 +32,7 @@ import { book } from '@/lib/content';
  * the top of the page anyway. Links on the page that change the hash scroll the
  * tabs into view themselves, only when they are not already on screen.
  *
- * What each tab says above its calendar (the price and terms, for the assessment)
+ * What each tab says above its calendar (what's included and the terms, for the assessment)
  * comes in as `intro`, so it is in the DOM but `hidden` until its tab is chosen.
  */
 
@@ -95,7 +95,9 @@ function mount(kind: Kind) {
   Cal.ns[kind]('ui', {
     theme: 'light',
     layout: 'month_view',
-    hideEventTypeDetails: false,
+    // The assessment's details column prints its price, so it is hidden (A,
+    // 2026-12-31). The panel above the calendar already says what it covers.
+    hideEventTypeDetails: kind === 'assessment',
     // Off-White behind the calendar rather than Cal.com's pure white, which is
     // not in the palette and would read as a pasted-in widget.
     cssVarsPerTheme: { light: { 'cal-brand': color.charcoal, 'cal-bg': color.offWhite } },
@@ -187,7 +189,7 @@ export default function BookingCalendar({ intro }: { intro: Record<Kind, ReactNo
           <p className="mt-4 text-sm text-slate">
             {book.fallback}{' '}
             <a
-              href={`https://cal.com/${EVENTS[kind]}`}
+              href={`https://cal.com/${EVENTS[kind]}${kind === 'assessment' ? '?hideEventTypeDetails=true' : ''}`}
               target="_blank"
               rel="noopener noreferrer"
               className="font-bold text-charcoal underline decoration-stone underline-offset-4 transition-colors duration-200 ease-state hover:decoration-charcoal"

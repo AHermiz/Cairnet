@@ -7,8 +7,8 @@
  * a line is new it follows the same rules. No dashes as punctuation, American
  * spelling, contractions by default, typographic apostrophes rather than straight
  * ticks, nothing that signals headcount or that there is no first client yet, and
- * no prices. The one exception is `book`: the booking page takes payment, so the
- * assessment's fee has to be on it (A, 2026-11-02). It appears nowhere else.
+ * no prices. That includes the booking page (A, 2026-12-31): the assessment's fee
+ * shows only in Cal.com's own booking and payment steps.
  *
  * The source files were written before the contraction rule landed in
  * voice/style-guide.md on 2026-09-16, so their long forms are contracted here.
@@ -263,8 +263,7 @@ export const howItWorks = {
 
 /**
  * `link` turns the first match of `text` inside the answer into a link. Only the
- * cost answer has one (spec: it points at `/book`, where the number is), so the
- * price itself stays off the home page.
+ * cost answer has one, and it points at the assessment tab on `/book`.
  */
 export const faq = {
   heading: 'Questions people ask first',
@@ -275,7 +274,7 @@ export const faq = {
     },
     {
       q: 'What does it cost?',
-      a: 'The assessment is a flat fee, and the number is on the booking page, so you see it before you book anything. Everything after it is quoted separately, and those prices are written into your report. So by the time we’re on the walkthrough call, you already know what you’re looking at.',
+      a: 'The assessment is a flat fee. You book it on the booking page, and you’ll see the number before you pay anything. Everything after it is quoted separately, and those prices are written into your report. So by the time we’re on the walkthrough call, you already know what you’re looking at.',
       link: { text: 'booking page', href: ASSESSMENT },
     },
     {
@@ -313,9 +312,9 @@ export const footer = {
 
 /**
  * The booking page. Opens on the 15-minute call, which has no charge (A,
- * 2026-11-24, for the outreach). The assessment is the second tab, and its price,
- * what's included, the refund line and the recording notice show only when that
- * tab is selected, so no price is visible on the call tab, the tab strip included.
+ * 2026-11-24, for the outreach). The assessment is the second tab, and what's
+ * included, the refund line and the recording notice show only when that tab is
+ * selected. The price is not on the page at all (A, 2026-12-31).
  * The refund rule is A's (2026-11-05): a full refund with at least 24 hours'
  * notice, because A sets time aside to prep for each call. It replaces the
  * 2026-11-02 "any time before" rule and matches Cal.com's refund policy
@@ -328,11 +327,10 @@ export const book = {
   /** `link.text` inside `lede` becomes a link to the assessment tab. */
   lede: 'Ask us anything in a 15-minute call, at no charge. Or book your assessment if you’re ready.',
   ledeLink: { text: 'book your assessment', href: ASSESSMENT },
-  /** The meta description. No price, so it is its own string. */
+  /** The meta description. */
   description:
     'Book a 15-minute call with Cairnet at no charge and ask us anything, or book your assessment.',
-  price: '$799.99',
-  priceNote: 'CAD, one flat fee for the whole assessment.',
+  feeNote: 'One flat fee for the whole assessment. You’ll see it before you pay.',
   refund: 'Cancel at least 24 hours before your 30-minute assessment conversation for a full refund, and reschedule as often as you need to, up to 24 hours before.',
   fineprint: [
     'Inside 24 hours, the fee isn’t refunded. Miss the call without telling us and we’ll book you in once more, at no extra cost. After a missed call, the fee isn’t refundable.',
@@ -344,8 +342,8 @@ export const book = {
    * (2026-11-02) was that two tabs reading "30 minutes" and "15 minutes" look
    * like the same call in two sizes, so each tab and panel says what it is. The
    * short call matches its Cal.com name, "Ask us anything" (A, 2026-11-04), and is
-   * open to any question, not only ones about the assessment. The assessment's
-   * tab carries no price: the number shows once that tab is selected, in its panel.
+   * open to any question, not only ones about the assessment. Neither
+   * tab carries a price.
    */
   tabs: {
     questions: { label: 'Ask us anything', note: '15 minutes, no charge' },
