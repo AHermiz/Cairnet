@@ -309,11 +309,9 @@
    the whole window; the folder sits in the middle of it, wider than in the row
    and with its copy in two columns, so all of it fits a laptop's height. The
    component scales .sf-stage-fit down when a window is shorter still. */
+/* Swapped for the one at the front in a single frame, so it never fades. */
 .sf-root[data-fronted] .sf-tilt {
   opacity: 0;
-}
-.sf-root .sf-tilt {
-  transition: transform 0.9s var(--ease-settle), opacity 0.16s linear;
 }
 .sf-stage {
   width: 100vw;
@@ -385,11 +383,50 @@
   outline-offset: -2px;
 }
 /* A wide file turns a long edge, so the same angles look steeper than in the row. */
-.sf-stage .sf-root {
-  --sf-loose: 0.4;
-}
 .sf-stage .sf-root[data-open] {
+  --sf-loose: 0.4;
   --sf-fan: 0.5deg;
+}
+/* Shut, it matches the folder in the row whatever the mouse is over: at rest,
+   or with its files up if that is how the row's was when clicked. */
+.sf-stage .sf-root:not([data-open]) {
+  --sf-lift: -22px;
+  --sf-spread: 0px;
+  --sf-fan: 0deg;
+  --sf-stack: 12px;
+}
+.sf-stage .sf-root[data-lifted]:not([data-open]) {
+  --sf-lift: -40px;
+  --sf-spread: 4px;
+  --sf-fan: 0.6deg;
+  --sf-stack: 16px;
+}
+.sf-stage .sf-root:not([data-open]) .sf-print {
+  transform: rotate(4deg);
+  transition: transform 0.42s var(--ease-settle) 0.1s, opacity 0.24s var(--ease-state) 0.1s;
+}
+.sf-stage .sf-root[data-lifted]:not([data-open]) .sf-print {
+  transform: translateY(-8px) rotate(1.5deg);
+}
+/* Going home the files drop, the front one first, and are in before it lands. */
+.sf-stage .sf-root:not([data-open]) .sf-sheet {
+  transition: transform 0.44s cubic-bezier(0.45, 0, 0.15, 1) calc(var(--sf-depth) * 35ms);
+}
+/* The component draws its movement itself, every frame. */
+.sf-stage .sf-tilt {
+  transform: none;
+  transform-origin: 0 0;
+  transition: none;
+}
+.sf-stage .sf-blaze {
+  transition: none;
+}
+.sf-ghost {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  padding: 112px 40px 34px;
+  pointer-events: none;
 }
 /* No live blur here. Chrome drops the front's outline, tab and all, when a
    blurred panel is also scaled down; the tint is made solid enough to do

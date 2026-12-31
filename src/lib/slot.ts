@@ -8,6 +8,7 @@ import { createContext } from 'react';
  *
  * `summoned`: goes up by one each time this folder is clicked at the side of the
  * row on a computer, which brings it to the middle and opens it in one click.
+ * `summonedByKey` says that click came from the keyboard.
  *
  * `hold`: stops the row's glide for good, because the reader has taken over.
  *
@@ -18,9 +19,10 @@ import { createContext } from 'react';
  * Outside a carousel nothing provides this, so everything defaults to awake and
  * full width.
  */
-export const SlotContext = createContext<{ dormant: boolean; compact: boolean; summoned: number; hold: () => void }>({
+export const SlotContext = createContext<{ dormant: boolean; compact: boolean; summoned: number; summonedByKey: boolean; hold: () => void }>({
   dormant: false,
   compact: false,
   summoned: 0,
+  summonedByKey: false,
   hold: () => {},
 });

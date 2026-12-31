@@ -107,7 +107,7 @@ export default function ServiceCarousel({
 
   const [active, setActive] = useState(0);
   const [stopped, setStopped] = useState(false);
-  const [summons, setSummons] = useState({ i: -1, count: 0 });
+  const [summons, setSummons] = useState({ i: -1, count: 0, byKey: false });
   const hold = useCallback(() => setStopped(true), []);
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
@@ -372,7 +372,15 @@ export default function ServiceCarousel({
                 }}
                 className="sc-face"
               >
-                <SlotContext.Provider value={{ dormant: d !== 0, compact, summoned: summons.i === i ? summons.count : 0, hold }}>
+                <SlotContext.Provider 
+                  value={{
+                    dormant: d !== 0,
+                    compact,
+                    summoned: summons.i === i ? summons.count : 0,
+                    summonedByKey: summons.byKey,
+                    hold,
+                  }}
+                >
                   {slide}
                 </SlotContext.Provider>
               </div>
@@ -382,9 +390,10 @@ export default function ServiceCarousel({
                   className="sc-pick"
                   tabIndex={Math.abs(d) > 1 ? -1 : 0}
                   aria-label={compact ? `Bring ${names[i]} to the middle` : `Open ${names[i]}`}
-                  onClick={() => {
+                  onClick={(e) => {
+                    const byKey = e.detail === 0;
                     go(i);
-                    if (!compact) setSummons((s) => ({ i, count: s.count + 1 }));
+                    if (!compact) setSummons((s) => ({ i, count: s.count + 1, byKey }));
                   }}
                 />
               ) : null}

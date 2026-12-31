@@ -360,6 +360,19 @@ function useFolderSize(ref: RefObject<HTMLElement>) {
   };
 }
 
+/** The plus and the words on the folder's button. */
+function ToggleFace({ label }: { label: string }) {
+  return (
+    <span className="flex items-center gap-3 text-base font-bold">
+      <span aria-hidden className="relative h-4 w-4 shrink-0">
+        <span className="sf-glyph absolute left-0 top-[7px] h-[2px] w-4 rounded-brand" />
+        <span className="sf-glyph absolute left-[7px] top-0 h-4 w-[2px] rounded-brand" />
+      </span>
+      {label}
+    </span>
+  );
+}
+
 /** The photograph, as a print held in the pocket with a paper clip (A, 2026-11-03).
  *  It hangs over the top edge of the glass so all of it shows, lifts on hover, and
  *  slides aside when the folder opens so it never covers the files. */
@@ -498,9 +511,10 @@ export default function ServiceFolder({
 
   // On a computer, opening brings the whole folder to the front of the page
   // (FolderFront). At phone width it opens everything in one reading card.
-  const { dormant, compact, summoned, hold } = useContext(SlotContext);
+  const { dormant, compact, summoned, summonedByKey, hold } = useContext(SlotContext);
   const [paging, setPaging] = useState(false);
   const [fronting, setFronting] = useState(false);
+  const byKey = useRef(false); // opened from the keyboard
   useEffect(() => {
     if (dormant) setPaging(false);
   }, [dormant]);
@@ -510,13 +524,17 @@ export default function ServiceFolder({
 
   // A folder clicked at the side of the row opens too, from where it was.
   useEffect(() => {
-    if (summoned) setFronting(true);
+    if (!summoned) return;
+    byKey.current = summonedByKey;
+    setFronting(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summoned]);
 
   // The whole front is the button, like the card it replaced.
   function onFrontClick(e: MouseEvent<HTMLElement>) {
     if ((e.target as HTMLElement).closest('a')) return;
     hold();
+    byKey.current = e.detail === 0;
     if (compact) setPaging(true);
     else setFronting(true);
   }
@@ -551,13 +569,9 @@ export default function ServiceFolder({
               ref={toggleRef}
               type="button"
               aria-haspopup="dialog"
-              className="sf-toggle mt-6 flex items-center gap-3 rounded-brand text-base font-bold"
+              className="sf-toggle mt-6 block rounded-brand"
             >
-              <span aria-hidden className="relative h-4 w-4 shrink-0">
-                <span className="sf-glyph absolute left-0 top-[7px] h-[2px] w-4 rounded-brand" />
-                <span className="sf-glyph absolute left-[7px] top-0 h-4 w-[2px] rounded-brand" />
-              </span>
-              {toggleLabel}
+              <ToggleFace label={toggleLabel} />
             </button>
           </div>
         </article>
@@ -568,9 +582,11 @@ export default function ServiceFolder({
       {fronting ? (
         <FolderFront
           rowRef={rootRef}
-          onClose={() => {
+          onClose={(keyed) => {
             setFronting(false);
-            toggleRef.current?.focus({ preventScroll: true });
+            // Focus goes back to the button for a keyboard. After a mouse it would
+            // only leave a ring on it and the files standing up.
+            if (keyed || byKey.current) toggleRef.current?.focus({ preventScroll: true });
           }}
           name={name}
           promise={promise}
@@ -581,6 +597,7 @@ export default function ServiceFolder({
           blaze={blaze}
           photo={photo}
           photoPosition={photoPosition}
+          toggleLabel={toggleLabel}
         />
       ) : null}
 
@@ -612,6 +629,15 @@ export default function ServiceFolder({
  * button. It is wider than in the row and sets its copy in two columns, so it is
  * short enough for a laptop; on a window shorter still it is scaled down to fit.
  *
+ * **It moves as one folder, both ways** (A, 2026-12-31). The first version shrank
+ * and faded back to its place, which looked like a picture of a folder rather than
+ * a folder. Now, going home, the files drop into the pocket and the photo clips
+ * back on, then the folder itself narrows to its shape in the row, its outline
+ * redrawn on every frame, while its name slides down to where it sits there. It
+ * lands exactly on the folder in the row and is swapped for it. Opening is the
+ * same move backwards. A spring drives it, so closing it part way through opening
+ * turns it round from where it is. See `draw`.
+ *
  * A line above the files says they can be opened, and once the folder has landed
  * they each give one small lift, front to back.
  *
@@ -631,45 +657,193 @@ function FolderFront({
   blaze,
   photo,
   photoPosition,
+  toggleLabel,
 }: {
   /** The folder in the row, which this lifts off and lands back on. */
   rowRef: RefObject<HTMLDivElement>;
-  onClose: () => void;
+  /** `keyed`: the keyboard was used to move about in it. */
+  onClose: (keyed: boolean) => void;
 } & Pick<
   Props,
-  'name' | 'promise' | 'closed' | 'open' | 'files' | 'tone' | 'blaze' | 'photo' | 'photoPosition'
+  'name' | 'promise' | 'closed' | 'open' | 'files' | 'tone' | 'blaze' | 'photo' | 'photoPosition' | 'toggleLabel'
 >) {
   const ref = useRef<HTMLDialogElement>(null);
-  const liftRef = useRef<HTMLDivElement>(null);
   const fitRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
+  const keyed = useRef(false);
   const titleId = useId();
   const [fanned, setFanned] = useState(false);
+  const [lifted, setLifted] = useState(false);
   const [reading, setReading] = useState<number | null>(null);
-  const { backClip, frontClip } = useFolderSize(bodyRef);
 
-  /** From the folder in the row to here: same shape of move out and back. */
-  function flight() {
-    const from = rowRef.current?.querySelector('.sf-tilt')?.getBoundingClientRect();
-    const to = bodyRef.current?.getBoundingClientRect();
-    const lift = liftRef.current?.getBoundingClientRect();
-    if (!from?.width || !to?.width || !lift) return null;
-    const k = from.width / to.width;
-    // The lift box scales about its own centre, so carry the folder's offset
-    // from that centre through the scale.
-    const cx = lift.left + lift.width / 2;
-    const cy = lift.top + lift.height / 2;
-    const x = from.left + from.width / 2 - (cx + (to.left + to.width / 2 - cx) * k);
-    const y = from.top + from.height / 2 - (cy + (to.top + to.height / 2 - cy) * k);
-    return `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${k.toFixed(4)})`;
+  /** The move: where it is between the row (0) and the front (1), and how fast. */
+  const move = useRef({
+    p: 0,
+    v: 0,
+    raf: 0,
+    timer: 0,
+    /** Its place at the front, measured with nothing applied. */
+    rest: null as null | { cx: number; cy: number; w: number; h: number; scale: number },
+    /** How the folder in the row was leaning toward the mouse when clicked. */
+    leanX: 0,
+    leanY: 0,
+    lean: 0,
+  });
+
+  const part = (q: string) => rootRef.current?.querySelector<HTMLElement>(q) ?? null;
+
+  /** Both outlines, redrawn for the size the folder is now. */
+  function outline() {
+    const body = bodyRef.current;
+    const back = part('.sf-back');
+    const front = part('.sf-front');
+    if (!body || !back || !front) return;
+    const w = body.offsetWidth;
+    const h = body.offsetHeight;
+    back.style.clipPath = `path('${backPath(w, h)}')`;
+    front.style.clipPath = `path('${frontPath(w, h - PEEK)}')`;
+  }
+
+  /** The folder's place in the row right now. Read live, because one clicked at
+   *  the side is still on its way to the middle. */
+  function home() {
+    const root = rowRef.current;
+    const tilt = root?.querySelector<HTMLElement>('.sf-tilt');
+    if (!root || !tilt || !root.offsetHeight) return null;
+    const r = root.getBoundingClientRect();
+    const scale = r.height / root.offsetHeight;
+    // The slot's turn round the row, from its transform as it is this frame.
+    const slot = root.closest('.sc-slot');
+    const m = slot ? new DOMMatrix(getComputedStyle(slot).transform) : null;
+    return {
+      cx: r.left + r.width / 2,
+      cy: r.top + (tilt.offsetTop + tilt.offsetHeight / 2) * scale,
+      w: tilt.offsetWidth,
+      h: tilt.offsetHeight,
+      scale,
+      turn: m ? Math.atan2(-m.m13, m.m11) : 0,
+    };
+  }
+
+  /** Draw the folder part way between the row and the front. */
+  function draw(p: number) {
+    const m = move.current;
+    const from = home();
+    const to = m.rest;
+    const body = bodyRef.current;
+    const front = part('.sf-front');
+    const copy = part('.sf-copy');
+    const ghost = part('.sf-ghost');
+    if (!from || !to || !body || !front || !copy || !ghost) return;
+
+    const mix = (a: number, b: number) => a + (b - a) * p;
+    const ramp = (a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+    const w = mix(from.w, to.w);
+    const h = mix(from.h, to.h);
+    const scale = mix(from.scale, to.scale);
+    // Everything here sits inside the box scaled to fit the window, so what is
+    // wanted on screen is divided back through that scale.
+    const x = (mix(from.cx, to.cx) - (w * scale) / 2 - (to.cx - (to.w * to.scale) / 2)) / to.scale;
+    const y = (mix(from.cy, to.cy) - (h * scale) / 2 - (to.cy - (to.h * to.scale) / 2)) / to.scale;
+    // The lean only ever eases off, so it never comes back on the way home.
+    m.lean = Math.min(m.lean, 1 - p);
+    const rx = m.leanX * m.lean;
+    const ry = m.leanY * m.lean + (from.turn * 180 * (1 - p)) / Math.PI;
+
+    body.style.width = `${w}px`;
+    front.style.height = `${h - PEEK}px`;
+    body.style.transform =
+      `translate(${x}px, ${y}px) scale(${scale / to.scale}) translate(${w / 2}px, ${h / 2}px) ` +
+      `perspective(1600px) rotateX(${rx}deg) rotateY(${ry}deg) translate(${-w / 2}px, ${-h / 2}px)`;
+    outline();
+
+    // The name and promise are the same words in both shapes, so they slide. The
+    // rest of the copy is set differently in each, so it changes over on the way.
+    ghost.style.width = `${from.w}px`;
+    copy.style.width = `${to.w}px`;
+    const drop = parseFloat(getComputedStyle(ghost).paddingTop) - parseFloat(getComputedStyle(copy).paddingTop);
+    const slide = `translateY(${mix(drop, 0)}px)`;
+    copy.style.transform = slide;
+    const mark = part('.sf-blaze');
+    if (mark) mark.style.transform = slide;
+    const wide = String(ramp(0.4, 0.85));
+    copy.querySelectorAll<HTMLElement>('[data-sf-wide]').forEach((el) => (el.style.opacity = wide));
+    ghost.style.opacity = String(1 - ramp(0.1, 0.5));
+    if (barRef.current) barRef.current.style.opacity = String(ramp(0.6, 1));
+  }
+
+  /** At the front and still: take every drawn style off, so it is plain layout. */
+  function settle() {
+    const root = rootRef.current;
+    if (!root) return;
+    root.style.height = '';
+    [bodyRef.current, part('.sf-front'), part('.sf-copy'), part('.sf-blaze')].forEach((el) => {
+      if (el) el.style.width = el.style.height = el.style.transform = '';
+    });
+    root.querySelectorAll<HTMLElement>('[data-sf-wide]').forEach((el) => (el.style.opacity = ''));
+    const ghost = part('.sf-ghost');
+    if (ghost) ghost.style.opacity = '0';
+    if (barRef.current) barRef.current.style.opacity = '';
+    outline();
+  }
+
+  /** Measure its place at the front, and hold the box's height so the folder can
+   *  change shape inside it without the box moving. */
+  function measure() {
+    const body = bodyRef.current;
+    const root = rootRef.current;
+    if (!body || !root || !body.offsetWidth) return;
+    const r = body.getBoundingClientRect();
+    move.current.rest = {
+      cx: r.left + r.width / 2,
+      cy: r.top + r.height / 2,
+      w: body.offsetWidth,
+      h: body.offsetHeight,
+      scale: r.width / body.offsetWidth,
+    };
+    root.style.height = `${root.offsetHeight}px`;
+  }
+
+  /** Spring to the row (0) or the front (1) from wherever it is, without
+   *  overshooting: a folder put down does not bounce. */
+  function spring(target: 0 | 1, seconds: number, done: () => void) {
+    const m = move.current;
+    cancelAnimationFrame(m.raf);
+    const k = (2 * Math.PI) / seconds;
+    let prev = performance.now();
+    const tick = (now: number) => {
+      // Real time, however few frames a slow computer draws: it may skip, but it
+      // never drags.
+      let dt = Math.min(1, Math.max(0, (now - prev) / 1000));
+      prev = now;
+      for (; dt > 0; dt -= 0.004) {
+        const step = Math.min(dt, 0.004);
+        m.v += (k * k * (target - m.p) - 2 * k * m.v) * step;
+        m.p += m.v * step;
+      }
+      if (Math.abs(target - m.p) < 0.003 && Math.abs(m.v) < 0.05) {
+        m.p = target;
+        m.v = 0;
+        draw(target);
+        done();
+        return;
+      }
+      draw(m.p);
+      m.raf = requestAnimationFrame(tick);
+    };
+    m.raf = requestAnimationFrame(tick);
   }
 
   useLayoutEffect(() => {
     const dialog = ref.current;
     const fit = fitRef.current;
-    if (!dialog || !fit) return;
+    const body = bodyRef.current;
+    const row = rowRef.current;
+    if (!dialog || !fit || !body || !row) return;
+    const m = move.current;
     if (!dialog.open) dialog.showModal();
     // Focus starts on the folder itself, so no control wears a ring before the
     // reader has pressed a key.
@@ -681,61 +855,76 @@ function FolderFront({
       fit.style.transform = room < 1 ? `scale(${room.toFixed(4)})` : '';
     };
     write();
-    const ro = new ResizeObserver(write);
+    outline();
+    const ro = new ResizeObserver(() => {
+      write();
+      if (!m.raf) outline();
+    });
     ro.observe(fit);
+    ro.observe(body);
     window.addEventListener('resize', write);
 
     const timers: number[] = [];
-    const from = reducedMotion() ? null : flight();
-    if (from) {
-      liftRef.current?.animate([{ transform: from }, { transform: 'none' }], {
-        duration: 560,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    if (reducedMotion()) setFanned(true);
+    else {
+      // Start as the folder in the row looks: leaning to the mouse, files up.
+      setLifted(row.matches(':hover, :focus-within'));
+      m.leanX = parseFloat(row.style.getPropertyValue('--sf-py') || '0') * -2.5;
+      m.leanY = parseFloat(row.style.getPropertyValue('--sf-px') || '0') * 3;
+      m.lean = 1;
+      m.p = m.v = 0;
+      measure();
+      draw(0);
+      spring(1, 0.52, () => {
+        m.raf = 0;
+        settle();
       });
-      liftRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
       fadeBackdrop(dialog, 0, 1, 420);
-      timers.push(window.setTimeout(() => setFanned(true), 160));
+      timers.push(window.setTimeout(() => setFanned(true), 140));
       files.forEach((_, i) =>
         timers.push(
           window.setTimeout(
-            () => catchFile(rootRef.current?.querySelector<HTMLElement>(`[data-sf-file="${files.length - 1 - i}"]`)),
-            1250 + i * 110,
+            () => !closing.current && catchFile(part(`[data-sf-file="${files.length - 1 - i}"]`)),
+            1300 + i * 110,
           ),
         ),
       );
-    } else setFanned(true);
+    }
 
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', write);
       timers.forEach((t) => window.clearTimeout(t));
+      window.clearTimeout(m.timer);
+      cancelAnimationFrame(m.raf);
+      m.raf = 0;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** Back onto the row, then gone. `now` skips the flight. */
-  async function close(now = false) {
+  /** Files in, then home, then gone. `now` skips the move. */
+  function close(now = false) {
     const dialog = ref.current;
+    const m = move.current;
     if (!dialog || closing.current) return;
     closing.current = true;
-    const to = now || reducedMotion() ? null : flight();
-    if (to && liftRef.current) {
-      setFanned(false);
-      fadeBackdrop(dialog, 1, 0, 380);
-      liftRef.current.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], {
-        duration: 400,
-        fill: 'forwards',
-      });
-      await liftRef.current
-        .animate([{ transform: 'none' }, { transform: to }], {
-          duration: 400,
-          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-          fill: 'forwards',
-        })
-        .finished.catch(() => undefined);
-    }
-    dialog.close();
-    onClose();
+    const leave = () => {
+      dialog.close();
+      onClose(keyed.current);
+    };
+    if (now || reducedMotion()) return leave();
+    dialog.focus({ preventScroll: true });
+    // The row's folder waits flat, so there is no lean to land on.
+    rowRef.current?.style.setProperty('--sf-px', '0');
+    rowRef.current?.style.setProperty('--sf-py', '0');
+    setLifted(false);
+    setFanned(false);
+    // Still arriving: turn round from where it is. At rest: let the files start
+    // down first, so the folder is shutting before it leaves.
+    const wait = m.raf ? 0 : 110;
+    if (!m.raf) measure();
+    fadeBackdrop(dialog, Math.min(1, m.p), 0, wait + 460);
+    m.timer = window.setTimeout(() => spring(0, 0.52, leave), wait);
   }
 
   return createPortal(
@@ -745,6 +934,9 @@ function FolderFront({
         className="sf-stage"
         tabIndex={-1}
         aria-labelledby={titleId}
+        onKeyDown={(e) => {
+          if (e.key === 'Tab') keyed.current = true;
+        }}
         onCancel={(e) => {
           e.preventDefault();
           close();
@@ -757,48 +949,63 @@ function FolderFront({
           else if (!el.closest('.sf-front, .sf-sheet, .sf-stage-bar')) close();
         }}
       >
-        <div ref={liftRef} className="sf-stage-lift">
-          <div ref={fitRef} className="sf-stage-fit">
-            <div className="sf-stage-bar">
-              <p className="sf-stage-hint text-sm font-bold tracking-label">
-                <ArrowDown aria-hidden className="h-4 w-4" strokeWidth={2.5} />
-                <span>
-                  <span className="sf-if-mouse">Click</span>
-                  <span className="sf-if-touch">Tap</span> any file to read it
-                </span>
-              </p>
-              <button type="button" onClick={() => close()} aria-label={`Close ${name}`} className="sf-stage-close">
-                <X aria-hidden className="h-5 w-5" strokeWidth={2.25} />
-              </button>
-            </div>
+        <div ref={fitRef} className="sf-stage-fit">
+          <div ref={barRef} className="sf-stage-bar">
+            <p className="sf-stage-hint text-sm font-bold tracking-label">
+              <ArrowDown aria-hidden className="h-4 w-4" strokeWidth={2.5} />
+              <span>
+                <span className="sf-if-mouse">Click</span>
+                <span className="sf-if-touch">Tap</span> any file to read it
+              </span>
+            </p>
+            <button type="button" onClick={() => close()} aria-label={`Close ${name}`} className="sf-stage-close">
+              <X aria-hidden className="h-5 w-5" strokeWidth={2.25} />
+            </button>
+          </div>
 
-            <div
-              ref={rootRef}
-              className="sf-root"
-              data-tone={tone}
-              data-open={fanned || undefined}
-              style={{ paddingTop: HEAD }}
-            >
-              <div ref={bodyRef} className="sf-tilt" style={{ paddingTop: PEEK }}>
-                <div aria-hidden className="sf-shadow" />
-                <div aria-hidden className="sf-back" style={{ clipPath: backClip }} />
-                {photo ? <Print photo={photo} position={photoPosition} /> : null}
-                {/* Before the front in the DOM: the hint is about them, so they
-                    come first in tab order. z-index keeps them behind the glass. */}
-                <Files files={files} label={`${name}, what’s included`} onPick={setReading} />
-                <div className="sf-front" style={{ clipPath: frontClip }}>
-                  <div aria-hidden className="sf-tint" />
-                  <div aria-hidden className="sf-spec" />
-                  {blaze ? <span aria-hidden className="sf-blaze" /> : null}
-                  <div className="sf-copy">
-                    <div>
-                      <h2 id={titleId} className="sf-name text-xl font-bold tracking-title">
-                        {name}
-                      </h2>
-                      <p className="sf-promise mt-2 text-cta font-bold leading-snug">{promise}</p>
-                      <div className="sf-face mt-4">{closed}</div>
+          <div
+            ref={rootRef}
+            className="sf-root"
+            data-tone={tone}
+            data-open={fanned || undefined}
+            data-lifted={lifted || undefined}
+            style={{ paddingTop: HEAD }}
+          >
+            <div ref={bodyRef} className="sf-tilt" style={{ paddingTop: PEEK }}>
+              <div aria-hidden className="sf-shadow" />
+              <div aria-hidden className="sf-back" />
+              {photo ? <Print photo={photo} position={photoPosition} /> : null}
+              {/* Before the front in the DOM: the hint is about them, so they
+                  come first in tab order. z-index keeps them behind the glass. */}
+              <Files files={files} label={`${name}, what’s included`} onPick={setReading} />
+              <div className="sf-front">
+                <div aria-hidden className="sf-tint" />
+                <div aria-hidden className="sf-spec" />
+                {blaze ? <span aria-hidden className="sf-blaze" /> : null}
+                <div className="sf-copy">
+                  <div>
+                    <h2 id={titleId} className="sf-name text-xl font-bold tracking-title">
+                      {name}
+                    </h2>
+                    <p className="sf-promise mt-2 text-cta font-bold leading-snug">{promise}</p>
+                    <div data-sf-wide className="sf-face mt-4">
+                      {closed}
                     </div>
-                    <div className="sf-face">{open}</div>
+                  </div>
+                  <div data-sf-wide className="sf-face">
+                    {open}
+                  </div>
+                </div>
+                {/* The copy as the row sets it, seen only while the folder moves.
+                    Its name and promise hold their space: the real ones slide. */}
+                <div aria-hidden className="sf-ghost" style={{ opacity: 0 }}>
+                  <div className="invisible">
+                    <p className="text-xl font-bold tracking-title">{name}</p>
+                    <p className="mt-2 text-cta font-bold leading-snug">{promise}</p>
+                  </div>
+                  <div className="sf-face mt-4">{closed}</div>
+                  <div className="sf-toggle mt-6">
+                    <ToggleFace label={toggleLabel} />
                   </div>
                 </div>
               </div>
