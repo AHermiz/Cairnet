@@ -39,9 +39,9 @@ function ledeParts() {
   };
 }
 
-/** The line under a tab's text that points at the other tab. */
-function SwitchTo({ kind }: { kind: 'questions' | 'assessment' }) {
-  const { lead, text, href } = book.switchTo[kind];
+/** The line under the call tab's text that points at the assessment tab. */
+function SwitchTo() {
+  const { lead, text, href } = book.switchTo.questions;
   return (
     <p className="mb-5 mt-3 max-w-[60ch] text-base leading-body text-slate">
       {lead}{' '}
@@ -74,14 +74,20 @@ export default function BookPage() {
     questions: (
       <>
         <p className="mb-3 max-w-[60ch] text-base leading-body text-slate">{book.panels.questions}</p>
-        <SwitchTo kind="questions" />
+        <SwitchTo />
       </>
     ),
     assessment: (
       <>
         <div className="mb-8 grid items-start gap-gutter md:grid-cols-2">
           <div>
-            <p className="text-lg font-bold leading-snug">{book.feeNote}</p>
+            <p className="text-lg font-bold leading-snug">
+              {book.questionsFirst.lead}{' '}
+              <a href={book.questionsFirst.href} className={LINK}>
+                {book.questionsFirst.text}
+              </a>
+              .
+            </p>
             <ul className="mt-6 space-y-3 border-t border-neutral-200 pt-6">
               {services.frontDoorBeats.map((beat) => (
                 <li key={beat} className="flex gap-3 text-base leading-body">
@@ -101,8 +107,7 @@ export default function BookPage() {
             ))}
           </div>
         </div>
-        <p className="mb-3 max-w-[60ch] text-base leading-body text-slate">{book.panels.assessment}</p>
-        <SwitchTo kind="assessment" />
+        <p className="mb-5 max-w-[60ch] text-base leading-body text-slate">{book.panels.assessment}</p>
       </>
     ),
   };

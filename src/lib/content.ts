@@ -330,7 +330,12 @@ export const book = {
   /** The meta description. */
   description:
     'Book a 15-minute call with Cairnet at no charge and ask us anything, or book your assessment.',
-  feeNote: 'One flat fee for the whole assessment. You’ll see it before you pay.',
+  /** Heads the assessment tab where the price used to be, and links to the call (A, 2026-12-31). */
+  questionsFirst: {
+    lead: 'Questions first, from process to pricing?',
+    text: 'Book a free 15-minute call',
+    href: QUESTIONS_CALL,
+  },
   refund: 'Cancel at least 24 hours before your 30-minute assessment conversation for a full refund, and reschedule as often as you need to, up to 24 hours before.',
   fineprint: [
     'Inside 24 hours, the fee isn’t refunded. Miss the call without telling us and we’ll book you in once more, at no extra cost. After a missed call, the fee isn’t refundable.',
@@ -355,10 +360,9 @@ export const book = {
     assessment:
       'This books and pays for the assessment. The 30-minute conversation is its first step, then your written report and a call to walk you through it.',
   },
-  /** A line under each panel's text pointing at the other tab. */
+  /** The line under the call panel's text pointing at the assessment tab. */
   switchTo: {
     questions: { lead: 'Ready for the assessment instead?', text: 'Book the assessment', href: ASSESSMENT },
-    assessment: { lead: 'Questions first? Ask us anything in a 15-minute call, at no charge.', text: 'Book a 15-minute call', href: QUESTIONS_CALL },
   },
   fallback: 'Calendar not loading?',
   fallbackLink: 'Open it on Cal.com',
