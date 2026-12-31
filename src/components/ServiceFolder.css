@@ -391,6 +391,19 @@
 .sf-stage .sf-root[data-open] {
   --sf-fan: 0.5deg;
 }
+/* No live blur here. Chrome drops the front's outline, tab and all, when a
+   blurred panel is also scaled down; the tint is made solid enough to do
+   without it. */
+.sf-stage .sf-front {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.sf-stage .sf-tint {
+  background: linear-gradient(180deg, rgb(38 38 42 / 0.97) 0%, rgb(28 28 30) 40%);
+}
+.sf-stage .sf-root[data-tone='light'] .sf-tint {
+  background: linear-gradient(180deg, rgb(245 243 239 / 0.97) 0%, rgb(245 243 239) 40%);
+}
 /* The print has slid away here, so the copy can start higher. */
 .sf-stage .sf-copy {
   display: grid;
